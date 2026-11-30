@@ -35,7 +35,7 @@ Tổ chức theo tính năng khi tính năng đã đủ lớn: **một thư mụ
 
 # Quy trình làm việc
 
-Áp dụng cho mọi ngôn ngữ: khi sửa lỗi, tìm nguyên nhân gốc rồi mới vá (không đoán mò); giữ đúng phạm vi yêu cầu, thấy vấn đề khác thì báo chứ không tự sửa; hỏi xác nhận trước thao tác khó hoàn tác (xóa hàng loạt, `reset --hard`, `DROP TABLE`...); dùng lockfile và `.gitignore` đúng. Đọc `references/workflow.md` khi sửa lỗi, khởi tạo dự án, hoặc sắp làm thao tác nguy hiểm.
+Áp dụng cho mọi ngôn ngữ: khi sửa lỗi, tìm nguyên nhân gốc rồi mới vá (không đoán mò); giữ đúng phạm vi yêu cầu, thấy vấn đề khác thì báo chứ không tự sửa; hỏi xác nhận trước thao tác khó hoàn tác (xóa hàng loạt, `reset --hard`, `DROP TABLE`...); dùng lockfile và `.gitignore` đúng. Nếu repo có sẵn `GOAL.md`, `HANDOFF.md` hoặc `lessons.md` (hoặc người dùng yêu cầu tạo cho dự án dài nhiều phiên), đọc `references/workflow.md` mục 5; không tự tạo các file này khi dự án chưa có. Đọc `references/workflow.md` khi sửa lỗi, khởi tạo dự án, sắp làm thao tác nguy hiểm, hoặc làm dự án nhiều phiên.
 
 # "Hoàn thành" nghĩa là gì
 
@@ -65,7 +65,7 @@ VBA, Google Apps Script và Office Scripts chỉ dùng `references/office-automa
 | Ngôn ngữ | File |
 |---|---|
 | Cấu trúc thư mục, tách/gộp file | `references/project-structure.md` |
-| Sửa lỗi, git, thao tác nguy hiểm, lockfile | `references/workflow.md` |
+| Sửa lỗi, git, thao tác nguy hiểm, lockfile, bàn giao nhiều phiên | `references/workflow.md` |
 | Python | `references/python.md` |
 | Rust | `references/rust.md` |
 | TypeScript / JavaScript | `references/typescript.md` |

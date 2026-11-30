@@ -1,6 +1,6 @@
 # Quy trình làm việc (áp dụng cho mọi ngôn ngữ)
 
-Bốn nhóm quy tắc dưới đây không phụ thuộc ngôn ngữ. Với lệnh cụ thể của từng ngôn ngữ, xem file cùng thư mục với file này.
+Năm nhóm quy tắc dưới đây không phụ thuộc ngôn ngữ. Với lệnh cụ thể của từng ngôn ngữ, xem file cùng thư mục với file này.
 
 ## 1. Sửa lỗi: tìm nguyên nhân gốc trước khi vá
 
@@ -56,3 +56,13 @@ Dùng lockfile và giữ nó trong git để dự án chạy lại được gi�
 | Mọi ngôn ngữ | | `.env`, `*.log`, file IDE chỉ của máy mình. Không thêm `.vscode/` vào `.gitignore` nếu repo đang commit cấu hình dùng chung |
 
 Không commit `.env`. Chỉ thêm dòng đó vào `.gitignore` khi đang tạo dự án mới, hoặc khi dự án đã dùng biến môi trường mà file này chưa có dòng đó. Nếu dự án dùng trình quản lý gói khác với bảng trên, theo công cụ của dự án.
+
+## 5. Bàn giao giữa nhiều phiên (dự án dài)
+
+Chỉ áp dụng khi repo **đã có sẵn** `GOAL.md`, `HANDOFF.md` hoặc `lessons.md`, hoặc khi người dùng yêu cầu khởi tạo cho dự án kéo dài nhiều phiên. Không tự tạo các file này cho tác vụ ngắn hay repo bình thường; khi thấy dự án mới hoặc việc lớn rõ ràng sẽ kéo dài nhiều phiên mà chưa có sẵn, chỉ hỏi gợi ý một câu và chỉ tạo sau khi người dùng đồng ý. Nếu dự án đã có file theo dõi tiến độ riêng (tên khác hoặc nằm trong thư mục khác), theo đúng file sẵn có, không tạo thêm bộ trùng lặp.
+
+- **Đầu phiên:** Thấy file nào trong ba file có sẵn thì đọc trước khi làm.
+- **`GOAL.md` (chỉ đọc):** Lưu mục tiêu tổng thể và tiêu chí nghiệm thu do người dùng đặt. Không tự ý sửa hay hạ tiêu chuẩn trong `GOAL.md`; chỉ sửa khi người dùng yêu cầu rõ.
+- **`HANDOFF.md` (tự cập nhật cuối phiên hoặc sau cột mốc lớn):** Ghi ngắn gọn việc đã xong **kèm bằng chứng thật** (lệnh kiểm tra đã chạy, kết quả, trạng thái `git`), việc đang dở và bước tiếp theo cụ thể. Không ghi đã xong khi chưa đạt tiêu chuẩn *"Hoàn thành"* trong `SKILL.md`.
+- **`lessons.md` (có dọn dẹp):** Chỉ ghi ràng buộc ẩn của dự án, lỗi hóc búa hoặc hướng đã thử nhưng thất bại để phiên sau không lặp lại. Khi cập nhật, gộp hoặc xóa mục đã hết hiệu lực để file luôn gọn; không dán log dài hay secret vào bất kỳ file nào.
+- **Khi khởi tạo lần đầu:** Hỏi một câu nên commit các file này hay đưa vào `.gitignore`, và để người dùng duyệt `GOAL.md` trước khi coi là tiêu chí cố định. Không tự commit.
