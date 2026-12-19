@@ -4,7 +4,7 @@
 `pom.xml`, `build.gradle` / `build.gradle.kts`, wrapper của build tool (`mvnw`, `gradlew`; trên Windows là `mvnw.cmd`, `gradlew.bat`), `.editorconfig`, `settings.gradle` / `settings.gradle.kts`, file CI. Ưu tiên wrapper có sẵn trong repo hơn bản cài trên máy, vì wrapper giữ đúng build tool mà dự án nhắm.
 
 ## Bẫy phải biết
-- **Không có wrapper và máy chưa có build tool:** không tự tải wrapper, không tự cài build tool. `javac` được file độc lập không phụ thuộc thư viện thì dịch riêng file đó, rồi báo rõ chưa build được toàn dự án.
+- **Không có wrapper và máy chưa có build tool:** không tự tải wrapper, không tự cài build tool. Nếu file vừa sửa là chương trình độc lập không phụ thuộc thư viện thì dịch riêng bằng `javac`, rồi báo rõ chưa build được toàn dự án.
 - Build tool đã cấu hình formatter (Spotless, fmt-maven-plugin, ...) thì chạy task của dự án (vd. `spotless:check`, `spotlessCheck`), không gọi formatter trực tiếp và không tự tải jar của formatter.
 - Nếu repo đã sẵn có formatter và gọi trực tiếp: chạy ở chế độ chỉ báo file khác định dạng trước, chỉ ghi file khi thật sự muốn sửa, và chỉ trên file vừa sửa. Không format lại cả cây.
 - Checkstyle, PMD, và framework test chỉ dùng khi dự án đã cấu hình; không tự dựng framework test (JUnit...).

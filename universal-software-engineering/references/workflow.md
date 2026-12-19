@@ -1,6 +1,6 @@
 # Quy trình làm việc (áp dụng cho mọi ngôn ngữ)
 
-Năm nhóm quy tắc dưới đây không phụ thuộc ngôn ngữ. Với lệnh cụ thể của từng ngôn ngữ, xem file cùng thư mục với file này.
+Năm nhóm quy tắc dưới đây không phụ thuộc ngôn ngữ. Với cách suy ra lệnh, bẫy và lỗi riêng của từng ngôn ngữ, xem file ngôn ngữ tương ứng cùng thư mục.
 
 ## 1. Sửa lỗi: tìm nguyên nhân gốc trước khi vá
 
@@ -47,7 +47,7 @@ Lấy mức nền và cây làm việc đang dở: xem mục "Hoàn thành" củ
 
 ## 4. Khóa phiên bản dependency
 
-Dùng lockfile và giữ nó trong git để dự án chạy lại được giống hệt sau vài tháng. **Lockfile mà repo đang có là chuẩn**: giữ đúng một loại, không đổi sang loại của trình quản lý gói khác, không tự thêm hoặc xóa nếu việc đó ngược với loại dự án đang có. Ghim phiên bản có chủ đích; không tự nâng cấp dependency khi người dùng không yêu cầu. Không tự commit lockfile (quy tắc commit/push: mục "Nguyên tắc chung" của `SKILL.md`).
+Dùng lockfile và giữ nó trong git để dự án chạy lại được giống hệt sau vài tháng. **Lockfile mà repo đang có là chuẩn**: giữ đúng một loại, không đổi sang loại của trình quản lý gói khác, không tự thêm hoặc xóa nếu việc đó ngược với loại dự án đang có. Ghim phiên bản có chủ đích; không tự nâng cấp dependency khi người dùng không yêu cầu. Không tự chạy `git commit` (quy tắc commit/push: mục "Nguyên tắc chung" của `SKILL.md`).
 
 Không có bảng tên file nào đúng cho mọi hệ sinh thái, vì công cụ đổi liên tục. Cách lấy đúng: đọc manifest của dự án để biết đang dùng trình quản lý gói nào, rồi theo công cụ đó. Ví dụ dưới đây chỉ để nhận diện hình dạng, không phải danh sách đầy đủ:
 
@@ -59,7 +59,7 @@ Không có bảng tên file nào đúng cho mọi hệ sinh thái, vì công c�
 - C# (.NET): `packages.lock.json` chỉ khi dự án đã bật tính năng lock restore; không tự bật. Bỏ qua `bin/`, `obj/`, `*.user`.
 - Java: Maven/Gradle không có lockfile mặc định; theo quy ước sẵn có của dự án. Bỏ qua `target/`, `build/`, `.gradle/`.
 
-Hai loại file cần phân biệt: **file khai báo và lockfile thì commit**, **file do công cụ sinh ra (thư mục cài dependency, thư mục build, cache, binary) thì đưa vào `.gitignore`**.
+Hai loại file cần phân biệt: **file khai báo và lockfile thì giữ trong git (không đưa vào `.gitignore`)**, **file do công cụ sinh ra (thư mục cài dependency, thư mục build, cache, binary) thì đưa vào `.gitignore`**.
 
 Mọi ngôn ngữ: `.env`, `*.log`, file IDE chỉ của máy mình. Không thêm `.vscode/` vào `.gitignore` nếu repo đang commit cấu hình dùng chung.
 

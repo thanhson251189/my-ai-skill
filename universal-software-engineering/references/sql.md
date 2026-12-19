@@ -1,9 +1,11 @@
 # SQL / Database
 
 ## Repo tự khai báo ở đâu
-Không có một linter bắt buộc cho mọi dự án. Đọc những gì dự án đang có: công cụ lint SQL trong config hoặc CI, thư mục migration và runner của nó (`flyway`, `alembic`, `dbmate`, Entity Framework, Prisma, Laravel...), docker-compose hoặc connection string trỏ tới engine nào. Có thì dùng đúng cái đó; không có thì đọc lại câu lệnh vừa sửa, kiểm tra tham số hóa và transaction, và ghi rõ chưa kiểm chứng được trên database thật.
+Không có một linter bắt buộc cho mọi dự án. Đọc những gì dự án đang có: công cụ lint SQL trong config hoặc CI, thư mục migration và runner của nó (`flyway`, `alembic`, `dbmate`, Entity Framework, Prisma, Laravel...), docker-compose hoặc connection string trỏ tới engine nào. Có thì dùng đúng cái đó.
 
-**Khác biệt lớn của SQL là theo engine (PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle...), không chỉ theo phiên bản.** Đọc engine từ cấu hình dự án; không rõ thì hỏi một câu. Cú pháp đặc thù thì tra tài liệu của engine đang dùng, không chép ví dụ trong file này hay đoán từ engine khác.
+## Bẫy phải biết
+- **Khác biệt lớn của SQL là theo engine (PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle...), không chỉ theo phiên bản.** Đọc engine từ cấu hình dự án; không rõ thì hỏi một câu. Cú pháp đặc thù thì tra tài liệu của engine đang dùng, không chép ví dụ trong file này hay đoán từ engine khác.
+- **Không có công cụ lint hay database thật để chạy thử:** đọc lại câu lệnh vừa sửa, kiểm tra tham số hóa và transaction, rồi ghi rõ chưa kiểm chứng được trên database thật.
 
 ## Lỗi kinh điển
 - **Luôn tham số hóa giá trị** (parameterized query / prepared statement). Không nối chuỗi input người dùng vào câu SQL. Tham số không thay được tên bảng, tên cột hay định danh khác; tên động phải lấy từ allowlist, không nối từ input tự do.

@@ -32,7 +32,7 @@ Người dùng có thể không tự đọc từng dòng code, nên cần hiểu
 
 # Cấu trúc dự án
 
-Tổ chức theo tính năng khi tính năng đã đủ lớn: **một thư mục cho tính năng đó**, trong đó chia file theo trách nhiệm, **không tách mỗi hàm một file**. Tính năng còn nhỏ thì một file là đủ. Ngưỡng cảnh báo: file 300 dòng code, hàm 50 dòng code (chỉ đếm dòng code, bỏ dòng trống và comment). Đó là tín hiệu để báo, không phải lệnh phải tách; ngưỡng phải đề xuất tách (file 500 dòng code, hàm 100 dòng code, hoặc hàm làm hai việc mà không đặt được một tên mô tả trọn việc của nó) và ngoại lệ nằm trong `references/project-structure.md`. Khi vượt ngưỡng, báo và đề xuất cách tách, không tự ý refactor. Đọc file đó khi tạo dự án mới, thêm tính năng mới, hoặc khi cần tách/gộp file.
+Tổ chức theo tính năng khi tính năng đã đủ lớn: **một thư mục cho tính năng đó**, trong đó chia file theo trách nhiệm, **không tách mỗi hàm một file**. Tính năng còn nhỏ thì một file là đủ. Ngưỡng cảnh báo: file 300 dòng code, hàm 50 dòng code (chỉ đếm dòng code, bỏ dòng trống và comment). Đó là tín hiệu để báo, không phải lệnh phải tách. Ngưỡng phải đề xuất tách — file 500 dòng code, hàm 100 dòng code, hoặc hàm làm hai việc không đặt được một tên trọn vẹn — cùng các ngoại lệ nằm trong `references/project-structure.md`. Khi vượt ngưỡng, báo và đề xuất cách tách, không tự ý refactor. Đọc file đó khi tạo dự án mới, thêm tính năng mới, hoặc khi cần tách/gộp file.
 
 # Quy trình làm việc
 
