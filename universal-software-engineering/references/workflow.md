@@ -10,8 +10,8 @@ Không đoán mò rồi sửa thử. Đi theo thứ tự:
 2. **Đọc thông báo lỗi và stack trace** kỹ; vị trí lỗi thường chỉ ra hướng đúng.
 3. **Thu hẹp phạm vi:** xác định đoạn code, đầu vào hoặc thay đổi gần nhất gây ra lỗi.
 4. **Nêu giả thuyết về nguyên nhân gốc** và kiểm chứng bằng log, debugger hoặc test nhỏ, không chỉ suy luận.
-5. **Viết test thất bại** tái hiện lỗi khi dự án đã có chỗ đặt test, rồi sửa tối thiểu cho test pass. Không mock chính logic đang kiểm tra; chỉ mock biên ngoài (database, API mạng, đồng hồ). Test này ở lại để lỗi không quay lại. Chưa có khung test thì không tạo khung mới chỉ vì lỗi này, trừ khi người dùng yêu cầu.
-6. **Chạy lại lệnh kiểm tra của dự án** (lint, format, test mà dự án đang dùng) để chắc không làm hỏng chỗ khác. Nếu lệnh đã fail từ trước, không tự sửa lỗi cũ; lấy mức nền trên bản gốc hoặc chỉ trên file vừa sửa, rồi báo riêng các lỗi có sẵn.
+5. Nếu dự án đã có chỗ đặt test (mục "Hoàn thành" của `SKILL.md`): **viết test thất bại** tái hiện lỗi rồi sửa tối thiểu cho test pass. Không mock chính logic đang kiểm tra; chỉ mock biên ngoài (database, API mạng, đồng hồ). Test này ở lại để lỗi không quay lại.
+6. **Chạy lại lệnh kiểm tra của dự án** (lint, format, test mà dự án đang dùng) để chắc không làm hỏng chỗ khác. Cách lấy mức nền và xử lý cây làm việc đang dở: xem mục "Hoàn thành" của `SKILL.md`.
 
 Không che triệu chứng: không thêm `try/catch` rỗng, không bỏ qua lỗi, không xóa test đang fail để "cho qua". Nếu sửa xong mà không giải thích được vì sao lỗi xảy ra, coi như chưa xong.
 
@@ -25,37 +25,45 @@ Không che triệu chứng: không thêm `try/catch` rỗng, không bỏ qua l�
 ## 3. Git và an toàn thao tác
 
 **Commit:**
-- **Không tự `commit` hay `push`.** Chỉ commit/push khi người dùng yêu cầu rõ.
+- **Commit/push:** theo quy tắc ở mục "Nguyên tắc chung" của `SKILL.md`.
 - Khuyên người dùng commit thường xuyên, mỗi commit một thay đổi có ý nghĩa (một tính năng, một lỗi), với message rõ ràng nói *làm gì và vì sao*.
 - Trước khi bắt đầu một thay đổi lớn, nhắc commit trạng thái đang chạy tốt để có điểm quay lại.
 
 **Hỏi xác nhận trước khi làm việc khó hoàn tác:**
 - Xóa file hoặc thư mục hàng loạt, `rm -rf`
 - `git reset --hard`, `git clean -fd`, `git push --force`, viết lại lịch sử
+- `git stash`, `git checkout --`, `git restore` khi cây làm việc đang có thay đổi chưa commit
 - `DROP TABLE`, `TRUNCATE`, `DELETE` không có `WHERE`, migration phá dữ liệu
 - Ghi đè file/dữ liệu người dùng, thay đổi trên môi trường thật (production)
 
 Nói rõ việc sẽ làm và hậu quả, rồi chờ người dùng đồng ý. Ưu tiên cách an toàn hơn khi có (đổi tên/di chuyển thay vì xóa, sao lưu trước, chạy thử với `--dry-run`).
 
+Lấy mức nền và cây làm việc đang dở: xem mục "Hoàn thành" của `SKILL.md`.
+
 **Dự án mới cần có:**
-- `.gitignore` phù hợp ngôn ngữ, không commit secret hay file sinh ra (xem bảng dưới).
+- `.gitignore` phù hợp ngôn ngữ, không commit secret hay file sinh ra (xem mục 4 bên dưới).
 - `.env.example` liệt kê tên biến môi trường cần thiết (không kèm giá trị thật); file `.env` thật nằm trong `.gitignore`.
 - Nếu lỡ commit secret, báo ngay cho người dùng: cần **thu hồi/đổi secret đó**, vì xóa khỏi commit mới không đủ (lịch sử git vẫn giữ).
 
 ## 4. Khóa phiên bản dependency
 
-Dùng lockfile và giữ nó trong git để dự án chạy lại được giống hệt sau vài tháng. Không tự commit lockfile; chỉ commit khi người dùng yêu cầu. Ghim phiên bản có chủ đích; không tự nâng cấp dependency khi người dùng không yêu cầu. Không tự thêm hoặc xóa lockfile nếu việc đó ngược với loại dự án đang có.
+Dùng lockfile và giữ nó trong git để dự án chạy lại được giống hệt sau vài tháng. **Lockfile mà repo đang có là chuẩn**: giữ đúng một loại, không đổi sang loại của trình quản lý gói khác, không tự thêm hoặc xóa nếu việc đó ngược với loại dự án đang có. Ghim phiên bản có chủ đích; không tự nâng cấp dependency khi người dùng không yêu cầu. Không tự commit lockfile (quy tắc commit/push: mục "Nguyên tắc chung" của `SKILL.md`).
 
-| Ngôn ngữ | Lockfile (commit) | Nên đưa vào `.gitignore` |
-|---|---|---|
-| Python (uv) | `uv.lock` | `.venv/`, `__pycache__/`, `.pytest_cache/`, `.ruff_cache/` |
-| Rust | `Cargo.lock` với crate mới (binary hay thư viện). Crate đã có thì theo quy ước sẵn có, không tự commit hoặc xóa | `target/` |
-| TypeScript/JS | `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock` hoặc `bun.lockb` (giữ đúng một file dự án đang có, không đổi loại) | `node_modules/`, `dist/`, `.next/` |
-| Go | `go.sum` (cùng `go.mod`) | `bin/`, file thực thi build ra |
-| C/C++ | `conan.lock` nếu dùng Conan. Với vcpkg thì commit `vcpkg.json`; `builtin-baseline` là field trong file đó, không phải file riêng, và không được bỏ `vcpkg.json` khỏi git | `build/`, `*.o`, `*.exe` |
-| Mọi ngôn ngữ | | `.env`, `*.log`, file IDE chỉ của máy mình. Không thêm `.vscode/` vào `.gitignore` nếu repo đang commit cấu hình dùng chung |
+Không có bảng tên file nào đúng cho mọi hệ sinh thái, vì công cụ đổi liên tục. Cách lấy đúng: đọc manifest của dự án để biết đang dùng trình quản lý gói nào, rồi theo công cụ đó. Ví dụ dưới đây chỉ để nhận diện hình dạng, không phải danh sách đầy đủ:
 
-Không commit `.env`. Chỉ thêm dòng đó vào `.gitignore` khi đang tạo dự án mới, hoặc khi dự án đã dùng biến môi trường mà file này chưa có dòng đó. Nếu dự án dùng trình quản lý gói khác với bảng trên, theo công cụ của dự án.
+- Python: `uv.lock`, `poetry.lock` hoặc không có lockfile; bỏ qua `.venv/`, `__pycache__/`, cache của các công cụ.
+- Rust: `Cargo.lock` cho crate mới (binary hay thư viện); crate đã có thì theo quy ước sẵn có, không tự commit hoặc xóa. Bỏ qua `target/`.
+- TypeScript/JS: `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` hoặc lockfile của bun — giữ đúng file dự án đang có. Bỏ qua `node_modules/`, `dist/`, thư mục build của framework.
+- Go: `go.sum` cùng `go.mod`; bỏ qua thư mục build và file thực thi sinh ra.
+- C/C++: lockfile của package manager mà dự án dùng (Conan, vcpkg...). Manifest của vcpkg phải nằm trong git; bỏ qua `build/`, `*.o`, `*.exe`.
+- C# (.NET): `packages.lock.json` chỉ khi dự án đã bật tính năng lock restore; không tự bật. Bỏ qua `bin/`, `obj/`, `*.user`.
+- Java: Maven/Gradle không có lockfile mặc định; theo quy ước sẵn có của dự án. Bỏ qua `target/`, `build/`, `.gradle/`.
+
+Hai loại file cần phân biệt: **file khai báo và lockfile thì commit**, **file do công cụ sinh ra (thư mục cài dependency, thư mục build, cache, binary) thì đưa vào `.gitignore`**.
+
+Mọi ngôn ngữ: `.env`, `*.log`, file IDE chỉ của máy mình. Không thêm `.vscode/` vào `.gitignore` nếu repo đang commit cấu hình dùng chung.
+
+Không commit `.env`. Chỉ thêm dòng đó vào `.gitignore` khi đang tạo dự án mới, hoặc khi dự án đã dùng biến môi trường mà file này chưa có dòng đó. Nếu dự án dùng trình quản lý gói khác với ví dụ trên, theo công cụ của dự án.
 
 ## 5. Bàn giao giữa nhiều phiên (dự án dài)
 

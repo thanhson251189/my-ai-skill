@@ -1,30 +1,18 @@
 # Shell / Bash
 
-## Lệnh kiểm tra trước khi báo hoàn thành
-- Có `shellcheck` thì chạy trên đúng file vừa sửa.
-- `shfmt` chỉ là cổng kiểm tra khi script mới, hoặc dự án đã có `.editorconfig` hay cấu hình mà shfmt đang dùng: `shfmt -w` rồi `shfmt -d` trên file đó.
-- Script có sẵn mà không có cấu hình thì không chạy `shfmt` (mặc định tab sẽ viết lại cả file). Nếu lỡ chạy `shfmt -d`, thoát 1 chỉ là lệch style cũ, không phải fail của thay đổi này.
-- Script mới hoặc đã có cấu hình: sau `shfmt -w`, `shfmt -d` phải im và thoát 0.
-- File `.ps1` không dùng `shfmt`, `shellcheck` hay shebang bash. Thiếu công cụ thì đưa lệnh để người dùng tự chạy.
+## Repo tự khai báo ở đâu
+`.shellcheckrc`, `.editorconfig` hoặc cấu hình shfmt, `Makefile`, file CI. File `.ps1` không thuộc file này: đọc `references/powershell.md`, không áp dụng shellcheck, shfmt hay shebang bash.
 
-`shellcheck` luôn chạy được khi có binary. Khối `shfmt` chỉ khi script mới hoặc đã có cấu hình như trên:
+## Bẫy phải biết
+- **`shfmt -w` viết lại cả file theo mặc định của nó (tab).** Chỉ dùng cho script mới, hoặc khi repo đã có `.editorconfig` hay cấu hình mà shfmt đang đọc. Script cũ chưa có cấu hình thì không chạy — định dạng lại cả file không liên quan gì đến thay đổi này.
+- Với script mới hoặc đã có cấu hình, sau khi chạy `shfmt -w` thì `shfmt -d` phải im và thoát 0. Nếu script cũ lệch style sẵn, `shfmt -d` thoát 1 chỉ là style cũ — báo riêng, không phải fail của thay đổi này.
+- `shellcheck` cần binary trên máy; có thì chạy trên đúng file vừa sửa. Thiếu thì đưa lệnh cho người dùng tự chạy và ghi chưa kiểm chứng, không tự cài.
+- Bash và POSIX sh không cùng ngôn ngữ: không đổi `#!/bin/sh` sang bash, không thêm `set -euo pipefail` hay `[[ ]]` vào script POSIX sh.
 
-```bash
-shellcheck path/to/the-changed-script.sh
-shfmt -w path/to/the-changed-script.sh
-shfmt -d path/to/the-changed-script.sh
-```
-
-## Thực hành
-Chỉ cho script Bash. Không thêm shebang, `set -euo pipefail` hay `[[ ]]` vào file `.ps1`. Không đổi `#!/bin/sh` thành bash, và không thêm hai cú pháp đó vào script POSIX sh.
-- Script chạy trực tiếp thì mở đầu bằng:
-  ```bash
-  #!/usr/bin/env bash
-  set -euo pipefail
-  ```
-  để script dừng khi có lỗi, biến chưa khai báo hoặc lỗi trong pipe. Không thêm khối này vào file được `source`, trừ khi file đó đã dùng. `grep` và `diff` trả về 1 khi không khớp; chỗ cố ý kiểm tra "không thấy" thì không để `set -e` dừng script.
-- **Luôn bọc biến trong ngoặc kép:** `"$VAR"`, `"${arr[@]}"`, để tránh lỗi tách từ và glob với tên file có khoảng trắng.
-- Dùng `$(command)` thay cho backtick.
-- Dùng `[[ ... ]]` thay cho `[ ... ]` trong Bash.
-- Dọn dẹp file tạm bằng `trap '...' EXIT`.
-- Nếu logic phức tạp (xử lý chuỗi/dữ liệu nhiều), cân nhắc chuyển sang Python thay vì cố nhồi vào Bash.
+## Lỗi kinh điển
+- Script chạy trực tiếp mở đầu bằng `#!/usr/bin/env bash` và `set -euo pipefail` để dừng khi có lỗi, biến chưa gán hoặc lỗi trong pipe. Không thêm khối này vào file được `source`, trừ khi file đó đã dùng.
+- `grep` và `diff` trả 1 khi không khớp; chỗ cố ý kiểm tra "không thấy" thì đừng để `set -e` dừng script.
+- **Luôn bọc biến trong ngoặc kép:** `"$VAR"`, `"${arr[@]}"` — tránh tách từ và glob khi tên file có khoảng trắng.
+- Dùng `$(command)` thay backtick; `[[ ... ]]` thay `[ ... ]` trong bash.
+- Dọn file tạm bằng `trap '...' EXIT`.
+- Logic xử lý chuỗi/dữ liệu phức tạp thì chuyển sang Python thay vì nhồi vào bash.

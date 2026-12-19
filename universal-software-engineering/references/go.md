@@ -1,26 +1,24 @@
 # Go
 
-## Lệnh kiểm tra trước khi báo hoàn thành
-Chạy lệnh của dự án nếu đã có. Nếu chưa có, chỉ kiểm tra file và package vừa sửa:
+## Repo tự khai báo ở đâu
+`go.mod` (module path và directive phiên bản), `go.sum`, config linter (`.golangci.yml`, `.golangci.toml`...), `Makefile`, file CI. Repo đã cấu hình linter thì chạy lệnh của repo; chưa cấu hình thì không tự thêm bộ lint.
 
-```bash
-gofmt -w path/to/changed.go
-gofmt -l path/to/changed.go
-go vet ./path/to/package
-go test ./path/to/package
-```
+Dự án mới tinh: chưa có `go.mod` thì init module trong chính thư mục dự án, chưa có module path thì hỏi một câu, không bịa. **Không init module trong repo đã có code chỉ để một lệnh kiểm tra chạy được** — trường hợp đó báo rõ, không né lỗi bằng cách tạo file.
 
-`gofmt -l` luôn thoát mã 0 dù file chưa format, nên không dùng riêng lệnh đó để kết luận đạt. Fail nếu lệnh in ra đường dẫn. Không chạy `gofmt -w .` trên repo đã có code. Dự án mới, cả cây là phần vừa tạo, thì dùng `gofmt -w .`, `gofmt -l .` và `go test ./...`. Chưa có `go.mod` thì `go mod init <module>` trước, chỉ khi đó là dự án mới. Chưa có module path thì hỏi một câu, không bịa. Không chạy `go mod init` trong repo đã có code chỉ để `go vet` chạy được. `go test` thoát 0 khi package không có file test; đó không phải đã kiểm thử.
+## Bẫy phải biết
+- **`gofmt -l` in tên file nhưng luôn thoát mã 0.** Kết luận fail khi nó in ra đường dẫn, không đọc exit code.
+- **`go test` thoát 0 khi package không có file test**; đó chưa phải đã kiểm thử.
+- `go vet` và `go test` cần module hợp lệ; thiếu `go.mod` là thiếu cấu trúc dự án, không phải lỗi code.
+- Code có goroutine: chạy thêm chế độ race detector trên package vừa sửa nếu toolchain chạy được; không chạy được (thiếu C compiler, nền tảng không hỗ trợ) thì báo và bỏ qua.
+- Phạm vi: chỉ kiểm tra file/package vừa sửa (`./path/to/package`). Quét cả cây (`gofmt -w .`, `go test ./...`) chỉ khi cả cây là code vừa tạo trong phiên này. Không chạy `gofmt -w .` trên repo đã có code.
 
-`golangci-lint run` chỉ khi dự án đã cấu hình hoặc công cụ đã có sẵn. Với code có goroutine, chạy thêm `go test -race` trên package vừa sửa nếu toolchain chạy được race detector. Không chạy được vì thiếu C compiler hoặc race detector thì báo và bỏ qua.
-
-## Thực hành
-- **Kiểm tra lỗi tường minh ngay sau khi gọi hàm** và bọc thêm ngữ cảnh:
+## Lỗi kinh điển
+- **Kiểm tra lỗi tường minh ngay sau lời gọi và bọc ngữ cảnh:**
   ```go
   if err != nil {
       return fmt.Errorf("read config: %w", err)
   }
   ```
-- Ưu tiên **table-driven tests** cho kiểm thử đơn vị khi dự án đã có test.
-- Quản lý tài nguyên bằng `defer` ngay sau khi khởi tạo thành công (đóng file, unlock mutex, đóng response body).
+- `defer` giải phóng tài nguyên ngay sau khi khởi tạo thành công (đóng file, unlock mutex, đóng response body).
 - Giữ interface nhỏ và định nghĩa ở nơi sử dụng, không ở nơi cài đặt.
+- Ưu tiên table-driven tests cho kiểm thử đơn vị khi dự án đã có test.

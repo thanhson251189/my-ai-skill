@@ -14,20 +14,22 @@ Nếu dự án đã có cấu trúc riêng, tuân theo nó và chỉ áp dụng 
 
 Các hàm cùng phục vụ một việc thì nằm chung một file. Tách từng hàm làm số file bùng nổ, buộc phải nhảy qua lại để hiểu một luồng, và tốn thêm khâu khai báo/import (đặc biệt Rust, nơi mỗi file mới cần khai báo `mod`). Chỉ tách một hàm ra file riêng khi nó lớn, phức tạp, hoặc được nhiều tính năng dùng chung.
 
-## 3. Ngưỡng cảnh báo
+## 3. Ngưỡng báo và ngưỡng đề xuất tách
 
-| Đối tượng | Cảnh báo | Nên tách chắc chắn |
+| Đối tượng | Ngưỡng báo (xem xét tách) | Ngưỡng phải đề xuất tách |
 |---|---|---|
-| File | khoảng 300 dòng | khoảng 500 dòng |
-| Hàm | khoảng 50 dòng | khi hàm làm hai việc, hoặc khoảng 100 dòng mà không đặt được một tên mô tả trọn việc của nó |
+| File | 300 dòng code | 500 dòng code |
+| Hàm | 50 dòng code | 100 dòng code, hoặc hàm làm hai việc mà không đặt được một tên mô tả trọn việc của nó |
 
-Đây là tín hiệu để xem xét, không phải luật cứng. Dấu hiệu nên tách quan trọng hơn con số:
+Cách đếm: chỉ đếm dòng code, bỏ dòng trống và dòng comment.
+
+Vượt ngưỡng báo thì chỉ báo để xem xét; vượt ngưỡng phải đề xuất tách thì báo và đề xuất cách tách, chỉ tách khi người dùng đồng ý (xem "Hỏi lại trước thay đổi lớn" của `SKILL.md`). Dấu hiệu nên tách quan trọng hơn con số:
 - File làm hai việc trở lên không liên quan nhau (mô tả file mà phải dùng chữ "và").
 - Một phần của file được dùng ở tính năng khác.
 - Có nhóm hàm thay đổi vì lý do khác nhau (ví dụ logic nghiệp vụ lẫn với truy cập DB).
 - Phải cuộn rất nhiều để tìm một hàm.
 
-File 350 dòng mà gắn kết chặt, chỉ một trách nhiệm thì không bắt buộc tách.
+File trong khoảng 300–500 dòng code mà gắn kết chặt, chỉ một trách nhiệm thì chỉ báo, chưa cần đề xuất tách.
 
 **Không áp dụng ngưỡng cho:** file test, code sinh tự động, file cấu hình/dữ liệu tĩnh, entry point (`main`) chỉ ráp các phần lại, và component UI ghép template/style/logic chung một file theo quy ước framework.
 
@@ -37,12 +39,12 @@ File 350 dòng mà gắn kết chặt, chỉ một trách nhiệm thì không b�
 
 - Tính năng **không import chéo** vào ruột của tính năng khác. Một phần được tính năng khác dùng là tín hiệu tách file, không phải lệnh tạo `shared/`. Chỉ đưa vào `shared/` (hoặc `common/`) khi có từ 3 chỗ dùng thực tế. Một hoặc hai chỗ thì để gần nơi dùng, hoặc gọi qua giao diện công khai.
 - Nếu tính năng A phải gọi tính năng B, gọi qua một giao diện công khai nhỏ của B (một vài hàm xuất ra rõ ràng), không với tay vào file nội bộ.
-- Nếu dự án đã có chỗ đặt test, test của tính năng nằm trong hoặc cạnh thư mục của nó. Không tạo khung test mới chỉ vì tách thư mục hay vì muốn có file test.
+- Nếu dự án đã có chỗ đặt test, test của tính năng nằm trong hoặc cạnh thư mục của nó. Tách thư mục không kéo theo việc dựng khung test mới.
 - Tránh phụ thuộc vòng (A gọi B, B gọi lại A); nếu xảy ra, đó là dấu hiệu ranh giới tính năng chưa đúng.
 
 ## 5. Ví dụ theo ngôn ngữ
 
-Các cây thư mục dưới đây là hình dạng khi một tính năng đã có nhiều trách nhiệm khác nhau. Không dùng chúng làm khung dựng sẵn cho dự án mới hoặc tính năng còn nhỏ. File test trong ví dụ không có nghĩa là phải tạo khung test mới. Mục 6 mới là cách bắt đầu.
+Các cây thư mục dưới đây là hình dạng khi một tính năng đã có nhiều trách nhiệm khác nhau. Không dùng chúng làm khung dựng sẵn cho dự án mới hoặc tính năng còn nhỏ. Mục 6 mới là cách bắt đầu.
 
 ### Python
 ```

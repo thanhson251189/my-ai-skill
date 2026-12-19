@@ -2,12 +2,13 @@
 
 Nguyên tắc chung: **đọc và ghi dữ liệu theo lô (mảng trong bộ nhớ)**, không thao tác từng ô trong vòng lặp. Mỗi lần gọi qua lại với bảng tính rất chậm.
 
-## Kiểm tra trước khi báo hoàn thành
+API của ba nền tảng này khác nhau và đổi theo nền tảng chứ không theo phiên bản ngôn ngữ: không chắc một phương thức có tồn tại trên nền tảng đang chạy không thì tra tài liệu chính thức của nền tảng đó, đừng đoán từ nền tảng kia hay từ TypeScript/JavaScript thường. Ví dụ dưới đây là cú pháp nền tảng đã ổn định lâu năm.
 
-Nhóm này không có một lệnh terminal bắt buộc. Chạy được ứng dụng thì phải làm bước kiểm tra tương ứng trước khi báo xong. Không mở được thì đưa đúng bước dưới đây để người dùng tự chạy. Đó là xong phần kiểm tra, không phải fail của code.
+## Kiểm tra trước khi báo hoàn thành
+Nhóm này không có lệnh terminal bắt buộc, nên không tự bịa ra một lệnh. Chạy được ứng dụng thì làm bước kiểm tra tương ứng trước khi báo xong; không mở được thì đưa đúng bước dưới đây để người dùng tự chạy và ghi rõ "chưa kiểm chứng được" (xem mục "Hoàn thành" của `SKILL.md`).
 
 - **VBA:** trong trình soạn VBA, chạy Debug > Compile VBAProject. Hết lỗi biên dịch mới đạt. Sau đó chạy macro trên bản sao của workbook, không chạy trên file gốc.
-- **Google Apps Script:** lưu trong trình soạn để hiện lỗi cú pháp, rồi chạy hàm trên bản sao của spreadsheet. Nếu dự án đã có `clasp`, chạy lệnh kiểm tra sẵn có của dự án; không tự cài `clasp`.
+- **Google Apps Script:** lưu trong trình soạn để hiện lỗi cú pháp, rồi chạy hàm trên bản sao của spreadsheet. Dự án đã có công cụ CLI riêng (đồng bộ code, chạy test) thì dùng lệnh của dự án, không tự cài thêm.
 - **Office Scripts:** chạy script trên bản sao của workbook trong Excel trên web. Không áp dụng Debug > Compile của VBA cho Apps Script hay Office Scripts.
 
 ## VBA
@@ -42,8 +43,9 @@ CleanFail:
   }
   ```
 - Gọi `SpreadsheetApp.flush()` khi cần đảm bảo thứ tự ghi.
-- Lưu ý giới hạn thời gian chạy của Apps Script; chia lô nếu dữ liệu lớn.
+- Lưu ý giới hạn thời gian chạy của nền tảng; chia lô nếu dữ liệu lớn.
 
 ## Office Scripts (Excel trên web, viết bằng TypeScript)
-- Không dùng `any`. Dữ liệu từ sheet hoặc người dùng phải được kiểm tra trước khi dùng. Không cài Biome hay Vitest, và không chạy `tsc`, trừ khi dự án đã có đúng lệnh đó. Không mở `typescript.md` để lấy toolchain Node.
+- Không dùng `any`. Dữ liệu từ sheet hoặc người dùng phải được kiểm tra trước khi dùng.
+- Không áp toolchain Node (`tsc`, lint, test runner) cho Office Scripts trừ khi dự án đã có đúng lệnh đó. Không mở `typescript.md` để lấy toolchain.
 - Đọc/ghi theo vùng với `getValues()` / `setValues()`, hạn chế gọi API cho từng ô.

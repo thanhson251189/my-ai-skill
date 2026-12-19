@@ -24,6 +24,8 @@ npx skills add . --skill universal-software-engineering -a pi -g -y
 
 Từ GitHub, đổi `.` thành `thanhson251189/my-ai-skill`. `npx skills add . -l` thấy skill trong thư mục con, không cần `--full-depth`, vì repo không có `SKILL.md` ở gốc. Đừng thêm `SKILL.md` ở gốc: CLI sẽ ngừng tìm thư mục con trừ khi có `--full-depth`.
 
+Bản cài từ đường dẫn nội bộ `.` không được `npx skills update` tự cập nhật (CLI báo `Local path`). Sửa repo xong thì chạy lại `npx skills add` ở trên; muốn dùng `skills update` thì cài từ GitHub.
+
 Công cụ chép vào `~/.pi/agent/skills/` (CC Switch hoặc copy tay) cũng là bản Pi đọc được. Đừng chạy thêm lệnh CLI ở trên cho cùng skill. Trên Windows, symlink thường thiếu quyền nên công cụ copy thành file thường. Bản đó không theo repo; sửa skill xong phải cài lại.
 
 Đổi `-a` theo agent khác (`claude-code`, `codex`, `cursor`, ...). Danh sách nằm trong `npx skills add --help`.

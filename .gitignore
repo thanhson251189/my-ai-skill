@@ -5,3 +5,6 @@
 .grok-inspect.json
 .skills-list.err
 .skills-list.json
+
+# Thư mục sinh tự động của Qoder IDE
+.qoder/

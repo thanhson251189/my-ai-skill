@@ -1,39 +1,22 @@
 # TypeScript / JavaScript
 
-## Công cụ mặc định (chỉ khi dự án chưa có)
-- Lint và format: `Biome` (hoặc ESLint + Prettier nếu dự án đã dùng)
-- Kiểm tra kiểu: `tsc --noEmit`, chỉ với dự án đã có `tsconfig.json`
-- Test: `Vitest`
+## Repo tự khai báo ở đâu
+`package.json` (scripts + devDependencies), lockfile, `tsconfig.json` / `jsconfig.json`, config lint và format (`biome.json`, `eslint.config.*`, `.eslintrc*`, `.prettierrc`...), `Makefile`, file CI. Repo dùng gì thì theo đúng cái đó, kể cả khi khác ví dụ dưới đây.
 
-## Lệnh kiểm tra trước khi báo hoàn thành
-Nếu dự án đã có script, Makefile hoặc CI, chạy lệnh đó. Không chạy Biome trên dự án đang dùng ESLint, và không chạy Vitest trên dự án đang dùng Jest hay `node:test`.
+Dự án mới tinh chưa có gì để đọc: làm theo bước 3 mục "Cách suy ra lệnh kiểm tra" trong `SKILL.md`. Thường cần ba mảnh — lint/format (một hoặc hai gói), kiểm tra kiểu, test runner. Ví dụ đang phổ biến: Biome cho lint+format, hoặc ESLint + Prettier; `tsc --noEmit` cho kiểu; Vitest, Jest hay `node:test` cho test. Repo đã chọn pnpm/yarn/bun thì dùng đúng trình quản lý đó, không gọi `npm`.
 
-Chạy binary hoặc script đã khai báo trong dự án. Không dùng `npx` để tải tạm gói không có trong lockfile.
+## Bẫy phải biết
+- **Không dùng `npx` để tải tạm gói ngoài lockfile.** Gọi binary đã cài trong dự án (`node_modules/.bin/...` hoặc lệnh exec của trình quản lý gói mà repo dùng).
+- **Test runner có thể thoát khác 0 khi chưa có file test.** Báo chưa có test; không bật cờ "pass when no tests" cho qua.
+- **Lint/format có thể in cảnh báo dù thoát 0.** Cảnh báo do thay đổi này thì sửa, cảnh báo có sẵn thì báo riêng; không tự bật cờ biến warning thành error.
+- `tsc` chỉ chạy khi đã có `tsconfig.json`. Chưa có thì đó không phải lỗi code. Dự án JavaScript thuần thì không cài TypeScript, không chạy `tsc`, không tự thêm.
+- Thư mục cha đã có `package.json` mà đây là package riêng: tạo manifest tại thư mục project trước, để dependency không ghi vào package cha.
+- Dự án TypeScript mới: tạo `tsconfig.json` ngắn (`strict` bật, `target`/`module` khớp nơi chạy, include đúng thư mục code) rồi mới kiểm tra; không dán file mẫu dài do `tsc --init` sinh ra.
 
-- Thêm công cụ vào devDependency, ghi lockfile, rồi chạy binary đã cài. Không dùng `npx` để tải gói. Chạy trong thư mục gốc của dự án mới.
-- Thư mục cha đã có `package.json` mà đây là package riêng thì tạo `package.json` tại đây trước (`npm init -y`, hoặc lệnh init của pnpm/bun), để không ghi dependency vào package cha. Cả cây là phần vừa tạo.
-- Tạo `tsconfig.json` ngắn (`"strict": true`, `target`/`module` khớp nơi chạy, include đúng thư mục code vừa tạo) rồi mới chạy khối dưới. Không dán file mẫu dài của `tsc --init`. Chưa có `tsconfig.json` thì không chạy `tsc`, và đó không phải lỗi code.
-- Dự án JavaScript mới thì không cài TypeScript, không chạy `tsc`, không chạy nguyên khối dưới (khối đó chỉ cho TypeScript).
-
-```bash
-npm install --save-dev typescript @biomejs/biome vitest
-npm exec biome -- init
-npm exec biome -- check --write .
-npm exec tsc -- --noEmit
-```
-
-Dự án TypeScript mới đã chọn pnpm hoặc bun thì dùng đúng trình quản lý đó, vẫn chỉ ba gói trong lệnh trên. Dự án đã có công cụ nhưng không có script: ví dụ chỉ khi công cụ đó là Biome và trình quản lý là npm thì `npm exec biome -- check --write path/to/file.ts`. pnpm, yarn hoặc bun thì dùng đúng lệnh exec của trình đó, không gọi `npm`.
-
-Dự án JavaScript không có `tsconfig.json`: bỏ qua `tsc`. Không tự thêm TypeScript.
-
-Chỉ chạy `npm exec vitest -- run` khi đã có file test. Vitest thoát khác 0 khi không có file test; đó không phải fail. Không bật `passWithNoTests` chỉ để lệnh thoát 0.
-
-Biome cảnh báo do thay đổi này thì sửa, dù lệnh thoát 0; cảnh báo có sẵn thì báo riêng. Không thêm `--error-on-warnings`.
-
-## Thực hành
-- Bật `"strict": true` trong `tsconfig.json` khi đang tạo dự án TypeScript mới. Dự án đã có thì không tự bật strict nếu việc đó làm vỡ các file không liên quan.
-- **Không dùng `any`**; dùng `unknown` rồi thu hẹp kiểu khi chưa rõ kiểu dữ liệu. `any` làm mất toàn bộ lợi ích của TypeScript.
-- Xử lý bất đồng bộ bằng `async/await`; tránh chuỗi `.then()` lồng sâu. Luôn xử lý lỗi của Promise (`try/catch` hoặc `.catch`).
-- `const` mặc định; chỉ dùng `let` khi giá trị thật sự cần thay đổi. Không dùng `var`.
-- Validate dữ liệu từ bên ngoài (API, input, JSON) tại biên hệ thống thay vì tin kiểu khai báo.
+## Lỗi kinh điển
+- **Không dùng `any`** trừ khi người dùng yêu cầu rõ; dùng `unknown` rồi thu hẹp kiểu khi chưa rõ dữ liệu. `any` xóa toàn bộ lợi ích của TypeScript.
+- `const` mặc định; `let` chỉ khi giá trị thật sự cần đổi; không dùng `var`.
+- Xử lý bất đồng bộ bằng `async/await`, tránh chuỗi `.then()` lồng sâu; luôn xử lý lỗi của Promise (`try/catch` hoặc `.catch`).
+- Validate dữ liệu từ bên ngoài (API, input, JSON) tại biên hệ thống, không tin kiểu khai báo.
+- Dự án đã có thì không tự bật `strict` nếu việc đó làm vỡ file không liên quan.
 - Không commit secret; đọc từ biến môi trường.
