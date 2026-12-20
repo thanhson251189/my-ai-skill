@@ -23,7 +23,7 @@ Các hàm cùng phục vụ một việc thì nằm chung một file. Tách từ
 
 Cách đếm: chỉ đếm dòng code, bỏ dòng trống và dòng comment.
 
-Vượt ngưỡng báo thì chỉ báo để xem xét; vượt ngưỡng phải đề xuất tách thì báo và đề xuất cách tách, chỉ tách khi người dùng đồng ý (xem "Hỏi lại trước thay đổi lớn" của `SKILL.md`). Riêng code agent tự viết mới trong phiên này: chạm ngưỡng phải tách (file 500 dòng code, hàm 100 dòng code) thì tách ngay khi viết, không cần hỏi. Dấu hiệu nên tách quan trọng hơn con số:
+Vượt ngưỡng báo thì chỉ báo để xem xét; vượt ngưỡng phải đề xuất tách thì báo và đề xuất cách tách (tách thành những file nào, vì sao), chỉ tách khi người dùng đồng ý (xem "Hỏi lại trước thay đổi lớn" của `SKILL.md`). Riêng code agent tự viết mới trong phiên này: chạm ngưỡng phải tách (file 500 dòng code, hàm 100 dòng code) thì tách ngay khi viết, không cần hỏi. Dấu hiệu nên tách quan trọng hơn con số:
 - File làm hai việc trở lên không liên quan nhau (mô tả file mà phải dùng chữ "và").
 - Một phần của file được dùng ở tính năng khác.
 - Có nhóm hàm thay đổi vì lý do khác nhau (ví dụ logic nghiệp vụ lẫn với truy cập DB).
@@ -32,8 +32,6 @@ Vượt ngưỡng báo thì chỉ báo để xem xét; vượt ngưỡng phải 
 File trong khoảng 300–500 dòng code mà gắn kết chặt, chỉ một trách nhiệm thì chỉ báo, chưa cần đề xuất tách.
 
 **Không áp dụng ngưỡng cho:** file test, code sinh tự động, file cấu hình/dữ liệu tĩnh, entry point (`main`) chỉ ráp các phần lại, và component UI ghép template/style/logic chung một file theo quy ước framework.
-
-**Khi vượt ngưỡng:** báo cho người dùng và đề xuất cách tách (tách thành những file nào, vì sao). Không tự ý refactor, vì đây là thay đổi cấu trúc cần hỏi lại trước.
 
 ## 4. Quy tắc giữa các tính năng
 

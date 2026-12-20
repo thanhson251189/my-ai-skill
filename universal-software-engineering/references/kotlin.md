@@ -10,12 +10,12 @@ Dự án mới tinh chưa có gì để đọc: làm theo bước 3 mục "Cách
 - Formatter/linter (ktlint, ktfmt, detekt) chỉ chạy khi dự án đã cấu hình; không tự tải jar hay hook formatter riêng và không format lại cả cây. Chỉ file vừa sửa.
 - Không tự bật `allWarningsAsErrors`, không tự nâng `jvmTarget`/`jvmToolchain` hay language/API version mà dự án đang đặt.
 - Dự án Android: build/test cần Android SDK; thiếu là lỗi môi trường, không phải lỗi code. `gradlew test` là unit test trên JVM; test instrumented cần emulator/thiết bị (`connectedAndroidTest`) — không chạy được thì báo riêng.
-- `gradlew test` thoát 0 khi không có test; đó chưa phải đã kiểm thử.
+- `gradlew test` có thể thoát 0 khi không có nguồn test; đó chưa phải đã kiểm thử.
 
 ## Lỗi kinh điển
 - Không dùng `!!` bừa — NPE lúc chạy; dùng `?.`, `?:`, `require`/`check` kèm thông báo rõ. `lateinit` chỉ khi thực sự khởi tạo sau.
 - `val` mặc định; `var` chỉ khi cần đổi.
-- Coroutines: dùng scope của dự án; không `GlobalScope`; không `runBlocking` trong mã chạy chính; hủy scope đúng chỗ.
+- Coroutines: dùng scope của dự án; không `GlobalScope`; không `runBlocking` trong coroutine hay trên luồng UI/request; hủy scope đúng chỗ.
 - Không `catch (e: Exception) {}` rỗng; bắt exception cụ thể và log kèm ngữ cảnh.
 - Tài nguyên đóng được dùng `use { }`.
 - Dùng logger/thư viện mà dự án đã có; không tự thêm thư viện log mới.

@@ -59,7 +59,7 @@ Không có bảng tên file nào đúng cho mọi hệ sinh thái, vì công c�
 - C# (.NET): `packages.lock.json` chỉ khi dự án đã bật tính năng lock restore; không tự bật. Bỏ qua `bin/`, `obj/`, `*.user`.
 - Java / Kotlin (JVM, Android): Maven/Gradle không có lockfile mặc định; theo quy ước sẵn có của dự án. Bỏ qua `target/`, `build/`, `.gradle/`.
 - Dart / Flutter: `pubspec.lock` giữ trong git với app (package thư viện theo quy ước repo, thường không commit). Bỏ qua `.dart_tool/`, `build/`.
-- Swift: `Package.resolved` giữ trong git với app; bỏ qua `.build/`, `DerivedData/`, `xcuserdata/`.
+- Swift: `Package.resolved` giữ trong git với app; package thư viện theo quy ước repo (thường không commit). Bỏ qua `.build/`, `DerivedData/`, `xcuserdata/`.
 
 Hai loại file cần phân biệt: **file khai báo và lockfile thì giữ trong git (không đưa vào `.gitignore`)**, **file do công cụ sinh ra (thư mục cài dependency, thư mục build, cache, binary) thì đưa vào `.gitignore`**.
 

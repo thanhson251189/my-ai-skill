@@ -10,7 +10,7 @@ Build app iOS/macOS và `xcodebuild` chỉ chạy trên macOS có Xcode. Máy kh
 - SwiftPM (`swift build`, `swift test`) cần `Package.swift`. Repo chỉ có `.xcodeproj` thì không tự tạo `Package.swift`.
 - **File `.swift` mới trong dự án `.xcodeproj` có thể chưa được thêm vào target nên không được build** (Xcode mới có thể tự nhận, nhưng chưa chắc mọi dự án): báo người dùng thêm file vào target trong Xcode.
 - Không tự sửa file `.xcodeproj`/`.pbxproj` bằng tay hay tự đổi deployment target/language version của dự án.
-- Không xóa hoặc bỏ qua `Package.resolved` của dự án.
+- Không xóa hoặc bỏ qua `Package.resolved` nếu dự án đang giữ nó trong git.
 - Chưa có test thì báo chưa có test; đó chưa phải đã kiểm thử — không dựng test mới chỉ để có lệnh chạy.
 
 ## Lỗi kinh điển

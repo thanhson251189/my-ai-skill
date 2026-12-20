@@ -33,7 +33,7 @@ Người dùng có thể không tự đọc từng dòng code, nên cần hiểu
 
 # Cấu trúc dự án
 
-Tổ chức theo tính năng khi tính năng đã đủ lớn: **một thư mục cho tính năng đó**, trong đó chia file theo trách nhiệm, **không tách mỗi hàm một file**. Tính năng còn nhỏ thì một file là đủ. Ngưỡng cảnh báo: file 300 dòng code, hàm 50 dòng code (chỉ đếm dòng code, bỏ dòng trống và comment). Đó là tín hiệu để báo, không phải lệnh phải tách. Ngưỡng phải đề xuất tách — file 500 dòng code, hàm 100 dòng code, hoặc hàm làm hai việc không đặt được một tên trọn vẹn — cùng các ngoại lệ nằm trong `references/project-structure.md`. Khi vượt ngưỡng, báo và đề xuất cách tách, không tự ý refactor; riêng file agent tự viết mới trong phiên thì chủ động tách ngay khi viết nếu chạm ngưỡng phải tách (file 500 dòng code, hàm 100 dòng code), không cần hỏi. Đọc file đó khi tạo dự án mới, thêm tính năng mới, hoặc khi cần tách/gộp file.
+Tổ chức theo tính năng khi tính năng đã đủ lớn: **một thư mục cho tính năng đó**, trong đó chia file theo trách nhiệm, **không tách mỗi hàm một file**. Tính năng còn nhỏ thì một file là đủ. Ngưỡng cảnh báo: file 300 dòng code, hàm 50 dòng code (chỉ đếm dòng code, bỏ dòng trống và comment). Đó là tín hiệu để báo, không phải lệnh phải tách. Ngưỡng phải đề xuất tách — file 500 dòng code, hàm 100 dòng code, hoặc hàm làm hai việc không đặt được một tên trọn vẹn — cùng các ngoại lệ nằm trong `references/project-structure.md`. Khi vượt ngưỡng, báo và đề xuất cách tách, không tự ý refactor; riêng code agent tự viết mới trong phiên này thì chủ động tách ngay khi viết nếu chạm ngưỡng phải tách (file 500 dòng code, hàm 100 dòng code), không cần hỏi. Đọc file đó khi tạo dự án mới, thêm tính năng mới, hoặc khi cần tách/gộp file.
 
 # Quy trình làm việc
 
@@ -46,7 +46,7 @@ Skill không chứa bảng lệnh phải chạy. Đi theo thứ tự dưới và
 1. **Repo đã khai báo lệnh** (script trong manifest, Makefile/justfile, task runner, file CI): chạy đúng lệnh đó, thu hẹp vào file vừa sửa nếu lệnh cho phép.
 2. **Repo có toolchain nhưng chưa khai báo lệnh** (manifest + dependency đã cài + file config): gọi chính công cụ đó của dự án, chỉ trên file vừa sửa. Không cài công cụ khác để thay.
 3. **Repo chưa có gì và đây là dự án mới tạo trong phiên này**: chọn bộ công cụ dòng chính cho ngôn ngữ đó (lint/format, kiểm tra kiểu nếu ngôn ngữ có, test), ghi vào devDependency hoặc lockfile của chính dự án, nêu rõ đã chọn gì và vì sao, rồi kiểm tra cả cây. Script dùng một lần hoặc prototype thì không dựng toolchain: chỉ chạy thử tối thiểu theo quy tắc 4 ở mục "Hoàn thành".
-4. **Không chạy được** (thiếu runtime/công cụ/mạng/quyền): dừng ở mức đã làm được, báo rõ "chưa kiểm chứng được", đưa đúng lệnh để người dùng tự chạy. Dự án đã có code mà chưa có toolchain: không tự cài hay khởi tạo manifest (hỏi trước nếu cần), nhưng vẫn chạy thử tối thiểu theo quy tắc 4 ở mục "Hoàn thành".
+4. **Không chạy được** (thiếu runtime/công cụ/mạng/quyền): dừng ở mức đã làm được, báo rõ "chưa kiểm chứng được", đưa đúng lệnh để người dùng tự chạy. **Dự án đã có code nhưng chưa có toolchain:** không tự cài hay khởi tạo manifest (hỏi trước nếu cần); vẫn chạy thử tối thiểu theo quy tắc 4 ở mục "Hoàn thành".
 
 - Lệnh quét cả cây (`.`, `./...`) chỉ dùng khi cả cây là code vừa viết trong phiên này; ngược lại chỉ phạm vi file hoặc package vừa sửa.
 - Dự án cũ thiếu công cụ là việc phải báo, không phải việc phải tự sửa.
@@ -54,7 +54,7 @@ Skill không chứa bảng lệnh phải chạy. Đi theo thứ tự dưới và
 
 # "Hoàn thành" nghĩa là gì
 
-- Chỉ coi là xong khi đã **chạy thật** lệnh kiểm tra của dự án (hoặc bước chạy thử ở quy tắc 4 khi dự án chưa có lint/test) và báo lại kết quả. Không tuyên bố pass khi chưa chạy được lệnh.
+- Chỉ coi là xong khi đã **chạy thật** lệnh kiểm tra của dự án (hoặc bước chạy thử ở quy tắc 4 khi dự án chưa có công cụ lint hay test) và báo lại kết quả. Không tuyên bố pass khi chưa chạy được lệnh.
 - Bốn quy tắc dưới là bản đầy đủ; file tham chiếu chỉ ghi bẫy và điểm riêng của từng ngôn ngữ, không nhắc lại chi tiết các quy tắc này.
 - Dự án chưa khai báo lệnh thì suy ra theo mục "Cách suy ra lệnh kiểm tra" ở trên, giới hạn trên file vừa sửa.
 - Đường dẫn trong ví dụ (`<file>`, `path/to/file.rs`, `.\script.ps1`...) là chỗ giữ; thay bằng file vừa sửa, không chạy nguyên chữ đó.
@@ -64,9 +64,9 @@ Skill không chứa bảng lệnh phải chạy. Đi theo thứ tự dưới và
    - Mức nền: cây sạch thì chạy trên bản gốc; cây đang có thay đổi chưa commit thì không tự stash/checkout/restore — chỉ kiểm tra file vừa sửa hoặc hỏi trước khi đụng cây làm việc.
 2. **Đúng formatter.** Phần code vừa sửa đã được format bằng formatter của dự án, nếu dự án có. Chỉ format file vừa sửa. Lệnh kiểm tra format fail vì file khác thì báo riêng, không format các file đó cho qua.
 3. **Test.** Hành vi mới hoặc lỗi vừa sửa có test nếu dự án đã có chỗ đặt test. Không dựng framework test mới và không thêm test giả chỉ để lệnh thoát 0, trừ khi người dùng yêu cầu thiết lập test. Chưa có file test thì báo chưa có test; đó không phải fail của thay đổi này. Không chạy test runner rồi đổi config chỉ để nó thoát 0.
-4. **Chạy thử tối thiểu.** Khi dự án chưa có lint/test để chạy, vẫn thử ở mức thấp nhất làm được: chạy chương trình qua thao tác chính hoặc build, ít nhất là kiểm tra cú pháp bằng runtime có sẵn (ví dụ `python -m py_compile`, `node --check`). Chỉ chạy chương trình khi không có tác dụng phụ thật (xóa/ghi dữ liệu, gọi dịch vụ hay gửi tin nhắn thật); nếu có thì chỉ kiểm cú pháp. Ghi rõ là đã chạy thử, không gọi đó là có test; không chạy được gì thì ghi rõ chưa kiểm chứng được như trên.
+4. **Chạy thử tối thiểu.** Khi dự án chưa có công cụ lint hay test để chạy, vẫn thử ở mức thấp nhất làm được: chạy chương trình qua thao tác chính hoặc build, ít nhất là kiểm tra cú pháp bằng runtime có sẵn (ví dụ `python -m py_compile`, `node --check`). Chỉ chạy chương trình khi không có tác dụng phụ thật (xóa/ghi dữ liệu, gọi dịch vụ hay gửi tin nhắn thật); nếu có thì chỉ kiểm cú pháp. Ghi rõ là đã chạy thử, không gọi đó là có test; không chạy được gì thì ghi rõ chưa kiểm chứng được như trên.
 
-**Ngoại lệ:** với script dùng một lần hoặc prototype, chỉ cần format nếu đã có formatter; test là tùy chọn.
+**Ngoại lệ:** với script dùng một lần hoặc prototype, không dựng toolchain; vẫn chạy thử tối thiểu theo quy tắc 4; chỉ cần format nếu đã có formatter; test là tùy chọn.
 
 # Ví dụ nhanh
 
