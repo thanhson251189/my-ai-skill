@@ -1,7 +1,7 @@
 ---
 name: universal-software-engineering
 license: MIT
-description: "Quy chuẩn kỹ thuật phần mềm đa ngôn ngữ, viết bằng tiếng Việt, cho code tinh gọn. Dùng khi viết, sửa, refactor, review, debug hoặc thiết lập dự án bằng Python, Rust, TypeScript/JavaScript, Go, C/C++, Shell/Bash, PowerShell, C#, Java, Dart/Flutter, SQL hoặc VBA/Apps Script/Office Scripts, kể cả khi không nhắc best practice. Chỉ cách suy ra lệnh lint/format/test từ chính dự án, xử lý lỗi và tiêu chuẩn hoàn thành. Không dùng khi chỉ hỏi khái niệm không sửa file. Keywords: clean code, lint, refactor, code review, debugging."
+description: "Quy chuẩn kỹ thuật phần mềm đa ngôn ngữ, viết bằng tiếng Việt, cho code tinh gọn. Dùng khi viết, sửa, refactor, review, debug hoặc thiết lập dự án bằng Python, Rust, TypeScript/JavaScript, Go, C/C++, Shell/Bash, PowerShell, C#, Java, Kotlin, Dart/Flutter, Swift, HTML/CSS, SQL hoặc VBA/Apps Script/Office Scripts, kể cả khi không nhắc best practice. Chỉ cách suy ra lệnh lint/format/test từ chính dự án, xử lý lỗi và tiêu chuẩn hoàn thành. Không dùng khi chỉ hỏi khái niệm không sửa file. Keywords: clean code, lint, refactor, code review, debugging."
 compatibility: Không cần runtime riêng. File tham chiếu mô tả cách suy ra lệnh từ dự án, không pin phiên bản ngôn ngữ hay công cụ.
 ---
 
@@ -12,6 +12,7 @@ compatibility: Không cần runtime riêng. File tham chiếu mô tả cách suy
 - **Không thêm dependency chạy cùng ứng dụng** nếu thư viện chuẩn làm được. Mỗi dependency mới là thêm bề mặt bảo trì và rủi ro bảo mật. Công cụ lint, format, test chỉ được thêm khi đang thiết lập dự án mới chưa có toolchain. Dự án đã có thì thiếu công cụ phải báo, không tự thêm.
 - **Không nuốt lỗi âm thầm.** Mọi lỗi phải được log kèm ngữ cảnh hoặc trả về qua kiểu dữ liệu xử lý lỗi rõ ràng, vì lỗi bị nuốt sẽ biến thành bug khó truy vết về sau. Không log secret, token hay mật khẩu.
 - **Không hardcode secret** (API key, mật khẩu, token). Đọc từ biến môi trường hoặc file cấu hình nằm ngoài git.
+- **Dữ liệu cá nhân:** không log, không gửi ra dịch vụ ngoài khi không cần thiết, không commit file mẫu chứa dữ liệu thật (CCCD, số điện thoại, địa chỉ...).
 - **Hỏi lại trước thay đổi lớn:** refactor diện rộng, đổi cấu trúc thư mục, đổi thư viện hoặc framework chính, thêm toolchain vào dự án đã có, xóa/ghi đè dữ liệu. Khi phải hỏi, kèm đề xuất mặc định ngắn gọn (làm gì, vì sao) để người dùng chỉ cần đồng ý hoặc từ chối.
 - **Người dùng yêu cầu rõ việc trái một quy tắc của skill:** làm theo yêu cầu, nói ngắn rủi ro hoặc cái sẽ mất, và ghi rõ phần chưa kiểm tra; không âm thầm bỏ quy tắc, không từ chối cứng. Trừ thao tác khó hoàn tác hoặc xóa/ghi đè dữ liệu: vẫn hỏi xác nhận và nêu hậu quả theo `references/workflow.md` mục 3, dù người dùng đã yêu cầu.
 - **Không tự `commit` hay `push`.** Chỉ commit/push khi người dùng yêu cầu rõ.
@@ -32,7 +33,7 @@ Người dùng có thể không tự đọc từng dòng code, nên cần hiểu
 
 # Cấu trúc dự án
 
-Tổ chức theo tính năng khi tính năng đã đủ lớn: **một thư mục cho tính năng đó**, trong đó chia file theo trách nhiệm, **không tách mỗi hàm một file**. Tính năng còn nhỏ thì một file là đủ. Ngưỡng cảnh báo: file 300 dòng code, hàm 50 dòng code (chỉ đếm dòng code, bỏ dòng trống và comment). Đó là tín hiệu để báo, không phải lệnh phải tách. Ngưỡng phải đề xuất tách — file 500 dòng code, hàm 100 dòng code, hoặc hàm làm hai việc không đặt được một tên trọn vẹn — cùng các ngoại lệ nằm trong `references/project-structure.md`. Khi vượt ngưỡng, báo và đề xuất cách tách, không tự ý refactor. Đọc file đó khi tạo dự án mới, thêm tính năng mới, hoặc khi cần tách/gộp file.
+Tổ chức theo tính năng khi tính năng đã đủ lớn: **một thư mục cho tính năng đó**, trong đó chia file theo trách nhiệm, **không tách mỗi hàm một file**. Tính năng còn nhỏ thì một file là đủ. Ngưỡng cảnh báo: file 300 dòng code, hàm 50 dòng code (chỉ đếm dòng code, bỏ dòng trống và comment). Đó là tín hiệu để báo, không phải lệnh phải tách. Ngưỡng phải đề xuất tách — file 500 dòng code, hàm 100 dòng code, hoặc hàm làm hai việc không đặt được một tên trọn vẹn — cùng các ngoại lệ nằm trong `references/project-structure.md`. Khi vượt ngưỡng, báo và đề xuất cách tách, không tự ý refactor; riêng file agent tự viết mới trong phiên thì tách luôn khi viết, không cần hỏi. Đọc file đó khi tạo dự án mới, thêm tính năng mới, hoặc khi cần tách/gộp file.
 
 # Quy trình làm việc
 
@@ -91,7 +92,10 @@ VBA, Google Apps Script và Office Scripts chỉ dùng `references/office-automa
 | PowerShell | `references/powershell.md` |
 | C# (.NET) | `references/csharp.md` |
 | Java | `references/java.md` |
+| Kotlin | `references/kotlin.md` |
 | Dart / Flutter | `references/dart.md` |
+| Swift | `references/swift.md` |
+| HTML / CSS | `references/html-css.md` |
 | SQL / Database | `references/sql.md` |
 | VBA / Apps Script / Office Scripts | `references/office-automation.md` (không kèm `typescript.md`) |
 
