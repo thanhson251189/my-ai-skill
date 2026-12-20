@@ -7,7 +7,7 @@ Dự án mới tinh chưa có gì để đọc: làm theo bước 3 mục "Cách
 
 ## Bẫy phải biết
 - **`dart format` ít tùy chọn style và format cả thư mục nếu trỏ vào thư mục.** Chỉ trỏ đúng file vừa sửa. Muốn chỉ kiểm tra: `dart format --output=none --set-exit-if-changed <file>`. File cũ lệch style sẵn thì không format lại cả file — báo riêng.
-- **`dart analyze` có thể thoát 0 dù còn cảnh báo.** Đọc output, đừng chỉ nhìn exit code. `flutter analyze` phân tích cả package; `dart analyze <file>` giới hạn được theo file. Không tự thêm cờ biến cảnh báo thành lỗi hay bật thêm rule trong `analysis_options.yaml`.
+- **`dart analyze` và `flutter analyze` xử lý mức info khác nhau:** `dart analyze` thoát 0 khi chỉ còn info (lint), còn `flutter analyze` mặc định coi info là lỗi. Đọc output, đừng chỉ nhìn exit code. `flutter analyze` phân tích cả package; `dart analyze <file>` giới hạn được theo file. Không tự thêm cờ đổi mức fatal hay bật thêm rule trong `analysis_options.yaml`.
 - **Golden test lệch thì không tự chạy `--update-goldens` cho qua** — cập nhật golden là quyết định của người dùng, không phải cách làm test xanh.
 - Thiếu thư mục `test/` thì lệnh test báo lỗi cấu trúc, không phải lỗi code; không tự thêm package test hay framework test mới.
 - `flutter build` cho Android/iOS cần Android SDK/Xcode; thiếu là lỗi môi trường, không phải lỗi code — ghi chưa kiểm chứng được.
