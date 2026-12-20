@@ -44,7 +44,7 @@ Skill không chứa bảng lệnh phải chạy. Đi theo thứ tự dưới và
 
 1. **Repo đã khai báo lệnh** (script trong manifest, Makefile/justfile, task runner, file CI): chạy đúng lệnh đó, thu hẹp vào file vừa sửa nếu lệnh cho phép.
 2. **Repo có toolchain nhưng chưa khai báo lệnh** (manifest + dependency đã cài + file config): gọi chính công cụ đó của dự án, chỉ trên file vừa sửa. Không cài công cụ khác để thay.
-3. **Repo chưa có gì và đây là dự án mới tạo trong phiên này**: chọn bộ công cụ dòng chính cho ngôn ngữ đó (lint/format, kiểm tra kiểu nếu ngôn ngữ có, test), ghi vào devDependency hoặc lockfile của chính dự án, nêu rõ đã chọn gì và vì sao, rồi kiểm tra cả cây.
+3. **Repo chưa có gì và đây là dự án mới tạo trong phiên này**: chọn bộ công cụ dòng chính cho ngôn ngữ đó (lint/format, kiểm tra kiểu nếu ngôn ngữ có, test), ghi vào devDependency hoặc lockfile của chính dự án, nêu rõ đã chọn gì và vì sao, rồi kiểm tra cả cây. Script dùng một lần hoặc prototype thì không dựng toolchain: chỉ chạy thử tối thiểu theo quy tắc 4 ở mục "Hoàn thành".
 4. **Không chạy được** (thiếu runtime/công cụ/mạng/quyền): dừng ở mức đã làm được, báo rõ "chưa kiểm chứng được", đưa đúng lệnh để người dùng tự chạy. Dự án đã có code mà chưa có toolchain: không tự cài hay khởi tạo manifest (hỏi trước nếu cần), nhưng vẫn chạy thử tối thiểu theo quy tắc 4 ở mục "Hoàn thành".
 
 - Lệnh quét cả cây (`.`, `./...`) chỉ dùng khi cả cây là code vừa viết trong phiên này; ngược lại chỉ phạm vi file hoặc package vừa sửa.
