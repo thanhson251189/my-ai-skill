@@ -23,7 +23,7 @@ Các hàm cùng phục vụ một việc thì nằm chung một file. Tách từ
 
 Cách đếm: chỉ đếm dòng code, bỏ dòng trống và dòng comment.
 
-Vượt ngưỡng báo thì chỉ báo để xem xét; vượt ngưỡng phải đề xuất tách thì báo và đề xuất cách tách, chỉ tách khi người dùng đồng ý (xem "Hỏi lại trước thay đổi lớn" của `SKILL.md`). Riêng code agent tự viết mới trong phiên này: tách theo ngưỡng ngay khi viết, không cần hỏi. Dấu hiệu nên tách quan trọng hơn con số:
+Vượt ngưỡng báo thì chỉ báo để xem xét; vượt ngưỡng phải đề xuất tách thì báo và đề xuất cách tách, chỉ tách khi người dùng đồng ý (xem "Hỏi lại trước thay đổi lớn" của `SKILL.md`). Riêng code agent tự viết mới trong phiên này: chạm ngưỡng phải tách (file 500 dòng code, hàm 100 dòng code) thì tách ngay khi viết, không cần hỏi. Dấu hiệu nên tách quan trọng hơn con số:
 - File làm hai việc trở lên không liên quan nhau (mô tả file mà phải dùng chữ "và").
 - Một phần của file được dùng ở tính năng khác.
 - Có nhóm hàm thay đổi vì lý do khác nhau (ví dụ logic nghiệp vụ lẫn với truy cập DB).

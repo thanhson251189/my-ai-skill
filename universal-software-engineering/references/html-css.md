@@ -11,7 +11,7 @@ Vài file `.html`/`.css` tĩnh không có toolchain: không dựng bộ công c�
 - Không chèn dữ liệu người dùng vào HTML bằng chuỗi hay `innerHTML` khi chưa escape (XSS).
 
 ## Lỗi kinh điển
-- Thẻ đúng ngữ nghĩa (`button`, `nav`, `main`, `label`...) thay vì `div`/`span` om sọm; không quên `alt` cho ảnh (ảnh trang trí thì `alt=""`).
+- Thẻ đúng ngữ nghĩa (`button`, `nav`, `main`, `label`...) thay vì dùng toàn `div`/`span`; không quên `alt` cho ảnh (ảnh trang trí thì `alt=""`).
 - `label` gắn với input (`for`/bọc input); chọn đúng `type` cho input.
 - Tránh `!important` và inline style; class rõ nghĩa, selector ngắn gọn; dùng biến CSS theo chuẩn dự án.
 - Không để secret hay API key trong HTML/CSS/JS trình duyệt — mọi thứ phía client đều lộ.
