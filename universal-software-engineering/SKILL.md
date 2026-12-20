@@ -1,7 +1,7 @@
 ---
 name: universal-software-engineering
 license: MIT
-description: "Quy chuẩn kỹ thuật phần mềm đa ngôn ngữ, viết bằng tiếng Việt, cho code tinh gọn. Dùng khi người dùng viết, sửa, refactor, review, debug hoặc thiết lập dự án bằng Python, Rust, TypeScript/JavaScript, Go, C/C++, Shell/Bash, PowerShell, C#, Java, SQL, hoặc VBA/Apps Script/Office Scripts, kể cả khi họ không nhắc đến quy chuẩn hay best practice. Skill chỉ cách suy ra lệnh lint/format/test từ chính dự án thay vì pin công cụ hay phiên bản, kèm cách xử lý lỗi và tiêu chuẩn hoàn thành. Không dùng khi chỉ hỏi khái niệm hoặc giải thích mà không sửa file. Không bắt mã nguồn hay tên định danh phải viết bằng tiếng Việt. Keywords: clean code, lint, format, refactor, code review, debugging, project setup."
+description: "Quy chuẩn kỹ thuật phần mềm đa ngôn ngữ, viết bằng tiếng Việt, cho code tinh gọn. Dùng khi viết, sửa, refactor, review, debug hoặc thiết lập dự án bằng Python, Rust, TypeScript/JavaScript, Go, C/C++, Shell/Bash, PowerShell, C#, Java, SQL hoặc VBA/Apps Script/Office Scripts, kể cả khi không nhắc best practice. Chỉ cách suy ra lệnh lint/format/test từ chính dự án, xử lý lỗi và tiêu chuẩn hoàn thành. Không dùng khi chỉ hỏi khái niệm không sửa file. Keywords: clean code, lint, refactor, code review, debugging."
 compatibility: Không cần runtime riêng. File tham chiếu mô tả cách suy ra lệnh từ dự án, không pin phiên bản ngôn ngữ hay công cụ.
 ---
 
@@ -53,15 +53,17 @@ Skill không chứa bảng lệnh phải chạy. Đi theo thứ tự dưới và
 
 # "Hoàn thành" nghĩa là gì
 
-- Chỉ coi là xong khi đã **chạy thật** lệnh kiểm tra của dự án và báo lại kết quả. Không tuyên bố pass khi chưa chạy được lệnh.
-- Ba quy tắc dưới là bản đầy đủ; file tham chiếu chỉ ghi bẫy và điểm riêng của từng ngôn ngữ, không nhắc lại chi tiết ba quy tắc này.
+- Chỉ coi là xong khi đã **chạy thật** lệnh kiểm tra của dự án (hoặc bước chạy thử ở quy tắc 4 khi dự án chưa có lint/test) và báo lại kết quả. Không tuyên bố pass khi chưa chạy được lệnh.
+- Bốn quy tắc dưới là bản đầy đủ; file tham chiếu chỉ ghi bẫy và điểm riêng của từng ngôn ngữ, không nhắc lại chi tiết các quy tắc này.
 - Dự án chưa khai báo lệnh thì suy ra theo mục "Cách suy ra lệnh kiểm tra" ở trên, giới hạn trên file vừa sửa.
 - Đường dẫn trong ví dụ (`<file>`, `path/to/file.rs`, `.\script.ps1`...) là chỗ giữ; thay bằng file vừa sửa, không chạy nguyên chữ đó.
 - Lệnh kiểm tra không chạy được vì môi trường (thiếu runtime/công cụ, không mạng, thiếu quyền ghi, bị chặn bởi antivirus) hoặc nhóm không có lệnh terminal (Excel, Apps Script, database): KHÔNG tính là lỗi code và KHÔNG tính là đã kiểm chứng. Dừng, nêu rõ nguyên nhân, đưa đúng lệnh/bước để người dùng tự chạy, ghi rõ "chưa kiểm chứng được". Không tự cài công cụ hay xin quyền, không sửa code chỉ để né lỗi môi trường.
 
-1. Lệnh kiểm tra không còn lỗi mới do thay đổi này. Không tự bật `-Werror`, `-D warnings` hay đổi bộ lint. Nếu lệnh đã fail từ trước khi sửa, không tự sửa các lỗi cũ. Muốn lấy mức nền: cây làm việc đang có thay đổi chưa commit thì không tự stash/checkout/restore, chỉ kiểm tra file vừa sửa hoặc hỏi trước khi đụng cây làm việc; cây sạch thì chạy trên bản gốc. Báo riêng các lỗi có sẵn.
-2. Phần code vừa sửa đã được format bằng formatter của dự án, nếu dự án có. Chỉ format file vừa sửa. Lệnh kiểm tra format fail vì file khác thì báo riêng, không format các file đó cho qua.
-3. Hành vi mới hoặc lỗi vừa sửa có test nếu dự án đã có chỗ đặt test. Không dựng framework test mới và không thêm test giả chỉ để lệnh thoát 0, trừ khi người dùng yêu cầu thiết lập test. Chưa có file test thì báo chưa có test; đó không phải fail của thay đổi này. Không chạy test runner rồi đổi config chỉ để nó thoát 0.
+1. **Không lỗi mới.** Lệnh kiểm tra không còn lỗi mới do thay đổi này. Không tự bật `-Werror`, `-D warnings` hay đổi bộ lint. Lỗi có sẵn từ trước khi sửa thì báo riêng, không tự sửa.
+   - Mức nền: cây sạch thì chạy trên bản gốc; cây đang có thay đổi chưa commit thì không tự stash/checkout/restore — chỉ kiểm tra file vừa sửa hoặc hỏi trước khi đụng cây làm việc.
+2. **Đúng formatter.** Phần code vừa sửa đã được format bằng formatter của dự án, nếu dự án có. Chỉ format file vừa sửa. Lệnh kiểm tra format fail vì file khác thì báo riêng, không format các file đó cho qua.
+3. **Test.** Hành vi mới hoặc lỗi vừa sửa có test nếu dự án đã có chỗ đặt test. Không dựng framework test mới và không thêm test giả chỉ để lệnh thoát 0, trừ khi người dùng yêu cầu thiết lập test. Chưa có file test thì báo chưa có test; đó không phải fail của thay đổi này. Không chạy test runner rồi đổi config chỉ để nó thoát 0.
+4. **Chạy thử tối thiểu.** Khi dự án chưa có lint/test để chạy, vẫn thử ở mức thấp nhất làm được: chạy chương trình qua thao tác chính hoặc build, ít nhất là kiểm tra cú pháp bằng runtime có sẵn (ví dụ `python -m py_compile`, `node --check`). Ghi rõ là đã chạy thử, không gọi đó là có test; không chạy được gì thì ghi rõ chưa kiểm chứng được như trên.
 
 **Ngoại lệ:** với script dùng một lần hoặc prototype, chỉ cần format nếu đã có formatter; test là tùy chọn.
 
