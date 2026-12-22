@@ -1,6 +1,6 @@
 # Đóng gói và phân phối
 
-Module này là lớp "repo này cài và dùng bằng cách nào": [`README.md`](../../../README.md) (91 dòng), [`.gitignore`](../../../.gitignore) (6 dòng) và ba bản [`LICENSE`](../../../LICENSE).
+Module này là lớp "repo này cài và dùng bằng cách nào": [`README.md`](../../../README.md) (93 dòng), [`.gitignore`](../../../.gitignore) (6 dòng) và ba bản [`LICENSE`](../../../LICENSE).
 
 ## Một repo, hai skill
 
@@ -15,7 +15,7 @@ Cần Node.js ([`README.md`](../../../README.md#L32)), và lệnh mẫu liệt k
 README dành hai khối cho việc này, và chúng là cách skill "tự chạy" mà không cần người dùng nhắc:
 
 - [`README.md`](../../../README.md#L58-L67) — khối `## Quy chuẩn code` dán vào `AGENTS.md`/`CLAUDE.md`, bắt agent nạp Use và cấm bỏ bước kiểm tra.
-- [`README.md`](../../../README.md#L77-L86) — khối `## Bản đồ mã nguồn`: repo chưa có `docs/wiki/` thì tự chạy `lite` trước khi tìm kiếm diện rộng ([:83](../../../README.md#L83)); đã có thì đọc `ARCHITECTURE.md` + `SUMMARY.md` trước khi grep ([:84](../../../README.md#L84)); trước commit thay đổi đáng kể thì tự chạy `incremental` với `diff_stale.py --working --apply` ([:85](../../../README.md#L85)). [`README.md`](../../../README.md#L67) nhắc gộp hai khối nếu dùng cả hai skill.
+- [`README.md`](../../../README.md#L77-L88) — khối `## Bản đồ mã nguồn`: repo chưa có `docs/wiki/` thì hỏi xác nhận một câu trước khi chạy `lite` lần đầu ([:83](../../../README.md#L83), ghi chú ở [:88](../../../README.md#L88) cho đổi sang "tự chạy" nếu muốn); đã có thì đọc `ARCHITECTURE.md` + `SUMMARY.md` trước khi grep ([:84](../../../README.md#L84)); trước commit thay đổi đáng kể thì tự chạy `incremental` với `diff_stale.py --working --apply` ([:85](../../../README.md#L85)). [`README.md`](../../../README.md#L67) nhắc gộp hai khối nếu dùng cả hai skill.
 
 ## Ba chế độ gọi skill
 
@@ -23,7 +23,7 @@ README dành hai khối cho việc này, và chúng là cách skill "tự chạy
 
 ## Wiki nằm ở đâu trong git
 
-[`README.md`](../../../README.md#L88-L91) đưa hai lựa chọn: commit `docs/wiki/` để nhiều máy dùng chung, hoặc ghi `docs/wiki/` vào `.git/info/exclude` nếu không muốn thêm thư mục lạ vào repo chung — cách sau chỉ ảnh hưởng máy cục bộ. [`README.md`](../../../README.md#L56) cho thấy Use thì không cần cấu hình gì thêm.
+[`README.md`](../../../README.md#L90-L93) đưa hai lựa chọn: commit `docs/wiki/` để nhiều máy dùng chung, hoặc ghi `docs/wiki/` vào `.git/info/exclude` nếu không muốn thêm thư mục lạ vào repo chung — cách sau chỉ ảnh hưởng máy cục bộ. [`README.md`](../../../README.md#L56) cho thấy Use thì không cần cấu hình gì thêm.
 
 ## Giấy phép và file bị loại
 
@@ -31,7 +31,7 @@ Ba bản `LICENSE` giống nhau (gốc, `universal-software-engineering/`, `repo
 
 ## Điểm dễ vấp khi cài
 
-- [`README.md`](../../../README.md#L32) phản đối `--all`: nó cài vào mọi agent CLI hỗ trợ, tức hàng chục thư mục thừa. [`README.md`](../../../README.md#L38) nói cách ngược lại — giữ lại mỗi `-a` của agent mày thực dùng.
+- [`README.md`](../../../README.md#L32) phản đối `--all`: nó cài vào mọi agent CLI hỗ trợ, tức hàng chục thư mục thừa. [`README.md`](../../../README.md#L38) nói cách ngược lại — giữ lại mỗi `-a` của agent bạn thực dùng.
 - [`README.md`](../../../README.md#L46) nhắc tên trong `skills update` phải là tên skill: bản này là `repo-wiki-builder`, không phải tên repo.
 - [`README.md`](../../../README.md#L50) mô tả vòng lặp xác nhận: `list -g` → mở lại agent hoặc `/reload`, và bản copy tay có thể **che** bản CLI nên phải xoá trước.
 - [`README.md`](../../../README.md#L52) ấn định cách sửa tay khi agent không thấy skill: chép **nguyên thư mục** gồm `references/`, `LICENSE` và `scripts/` nếu có — thiếu `references/` thì bảng route ngôn ngữ chết vì agent không tìm được lá.

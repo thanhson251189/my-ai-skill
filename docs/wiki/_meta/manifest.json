@@ -3,7 +3,7 @@
   "repo_root": ".",
   "locale": "vi",
   "mode": "lite",
-  "baseline_commit": "d0b7511612e3c4b260d89030197c072a6c7179e8",
+  "baseline_commit": "9ae2f9bb92e80960614c262d14179aab0850383d",
   "repo": {
     "name": "my-ai-skill"
   },
@@ -60,7 +60,7 @@
     {
       "slug": "rwb-scripts",
       "title": "Repo Wiki Builder — 5 script stdlib",
-      "summary": "4 CLI + common.py, thuần stdlib. diff_stale có --working quét thay đổi chưa commit; chỉ bốn chỗ ghi đĩa, đều sau cờ.",
+      "summary": "4 CLI + common.py, thuần stdlib. scan_repo ưu tiên git ls-files (không chặn bin/), diff_stale có --working và --set-baseline; năm chỗ chạm đĩa.",
       "sources": [
         "repo-wiki-builder/scripts/"
       ],

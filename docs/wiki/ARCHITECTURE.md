@@ -7,7 +7,7 @@ Repo này chứa **hai skill agent** đặt cạnh nhau trong một thư mục g
 | Thư mục | Vai trò | Đầu vào chính |
 |---|---|---|
 | `universal-software-engineering/` | Quy tắc làm việc: đọc trước khi sửa, suy lệnh lint/test từ repo, 15 lá ngôn ngữ | [`SKILL.md`](../../universal-software-engineering/SKILL.md#L82-L100) |
-| `repo-wiki-builder/` | Sinh + kiểm chứng `docs/wiki/` từ chính repo được mở | [`SKILL.md`](../../repo-wiki-builder/SKILL.md#L51-L89) |
+| `repo-wiki-builder/` | Sinh + kiểm chứng `docs/wiki/` từ chính repo được mở | [`SKILL.md`](../../repo-wiki-builder/SKILL.md#L51-L91) |
 
 Hai skill đọc nhau ở một điểm duy nhất: `repo-wiki-builder` ghi wiki vào `docs/wiki/` của repo đang mở, còn `universal-software-engineering` quyết định *cách* mô tả code (có bằng chứng, không bịa lệnh — [`SKILL.md`](../../universal-software-engineering/SKILL.md#L42-L53)). Ngoài ra chúng không chia sẻ file nào.
 
@@ -19,10 +19,10 @@ my-ai-skill/
 │  ├─ SKILL.md              105 dòng — vào việc, 4 quy tắc, bảng route ngôn ngữ
 │  └─ references/           15 file ngôn ngữ + workflow + project-structure
 ├─ repo-wiki-builder/
-│  ├─ SKILL.md              126 dòng — hợp đồng ba chế độ lite/full/incremental
+│  ├─ SKILL.md              128 dòng — hợp đồng ba chế độ lite/full/incremental
 │  ├─ references/formats.md 132 dòng — schema manifest.json và layout
-│  └─ scripts/              5 file Python stdlib (1001 dòng)
-└─ README.md                 91 dòng — cài đặt, mẫu AGENTS.md, cách gọi ba chế độ
+│  └─ scripts/              5 file Python stdlib (1033 dòng)
+└─ README.md                 93 dòng — cài đặt, mẫu AGENTS.md, cách gọi ba chế độ
 ```
 
 `references/` của Use là **thư mục lá**: [`SKILL.md`](../../universal-software-engineering/SKILL.md#L76-L79) yêu cầu agent đọc đúng một file theo ngôn ngữ, không đọc cả cụm. Đây là lý do repo phình số file mà không phình số dòng agent phải nạp.
@@ -41,13 +41,13 @@ graph LR
   H --> C
 ```
 
-Metadata là điểm nối duy nhất: `sync_index.py`, `validate_wiki.py`, `diff_stale.py` cùng đọc `_meta/manifest.json`, còn `scan_repo.py` chỉ quét repo và trả profile ([`read_profile`](../../repo-wiki-builder/scripts/scan_repo.py#L127-L171)). Không script nào import script khác — mỗi file chỉ nạp helpers từ [`common.py`](../../repo-wiki-builder/scripts/common.py#L1-L18). Chi tiết từng script nằm ở [module `rwb-scripts`](modules/rwb-scripts.md).
+Metadata là điểm nối duy nhất: `sync_index.py`, `validate_wiki.py`, `diff_stale.py` cùng đọc `_meta/manifest.json`, còn `scan_repo.py` chỉ quét repo và trả profile ([`read_profile`](../../repo-wiki-builder/scripts/scan_repo.py#L147-L188)). Không script nào import script khác — mỗi file chỉ nạp helpers từ [`common.py`](../../repo-wiki-builder/scripts/common.py#L1-L18). Chi tiết từng script nằm ở [module `rwb-scripts`](modules/rwb-scripts.md).
 
 ## Trạng thái hiện tại
 
 - Chế độ wiki: `lite` — 1 trang kiến trúc + 5 module, chưa có `pages/` (quy tắc chế độ: [`SKILL.md`](../../repo-wiki-builder/SKILL.md#L19-L25)).
 - `SUMMARY.md` do [`sync_index.py`](../../repo-wiki-builder/scripts/sync_index.py#L78-L105) sinh, không sửa tay.
-- Cập nhật tăng dần đi qua `diff_stale.py`; muốn quét cả thay đổi chưa commit thì thêm `--working` ([`SKILL.md`](../../repo-wiki-builder/SKILL.md#L95-L98)).
+- Cập nhật tăng dần đi qua `diff_stale.py`; muốn quét cả thay đổi chưa commit thì thêm `--working` ([`SKILL.md`](../../repo-wiki-builder/SKILL.md#L98-L99)), chốt mốc commit bằng `--set-baseline` ([`SKILL.md`](../../repo-wiki-builder/SKILL.md#L90)).
 - Không có test tự động và không có CI trong repo ([`scan_repo.py`](../../repo-wiki-builder/scripts/scan_repo.py#L108) tìm marker test và workflow — cả hai đều trống). Sửa script nên thử tay trên một repo thật; với wiki thì chạy [`validate_wiki.py`](../../repo-wiki-builder/scripts/validate_wiki.py#L274-L321).
 
 ## Đọc tiếp
