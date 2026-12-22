@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "repo_root": ".",
+  "locale": "vi",
+  "mode": "lite",
+  "baseline_commit": "d0b7511612e3c4b260d89030197c072a6c7179e8",
+  "repo": {
+    "name": "my-ai-skill"
+  },
+  "modules": [
+    {
+      "slug": "use-standard",
+      "title": "Use — lớp quy tắc chung",
+      "summary": "SKILL.md của universal-software-engineering cùng hai file workflow và cấu trúc dự án: nguyên tắc mọi ngôn ngữ, cách suy ra lệnh lint/test từ repo, tiêu chuẩn 'hoàn thành'.",
+      "sources": [
+        "universal-software-engineering/SKILL.md",
+        "universal-software-engineering/references/workflow.md",
+        "universal-software-engineering/references/project-structure.md"
+      ],
+      "depends_on": [],
+      "status": "done"
+    },
+    {
+      "slug": "use-langs",
+      "title": "Use — 15 file tham chiếu ngôn ngữ",
+      "summary": "Các lá trong references/: mỗi file theo ba mảng (repo tự khai báo ở đâu → bẫy phải biết → lỗi kinh điển), riêng office-automation.md theo khung khác.",
+      "sources": [
+        "universal-software-engineering/references/python.md",
+        "universal-software-engineering/references/rust.md",
+        "universal-software-engineering/references/typescript.md",
+        "universal-software-engineering/references/go.md",
+        "universal-software-engineering/references/cpp.md",
+        "universal-software-engineering/references/bash.md",
+        "universal-software-engineering/references/powershell.md",
+        "universal-software-engineering/references/csharp.md",
+        "universal-software-engineering/references/java.md",
+        "universal-software-engineering/references/kotlin.md",
+        "universal-software-engineering/references/dart.md",
+        "universal-software-engineering/references/swift.md",
+        "universal-software-engineering/references/html-css.md",
+        "universal-software-engineering/references/sql.md",
+        "universal-software-engineering/references/office-automation.md"
+      ],
+      "depends_on": [
+        "use-standard"
+      ],
+      "status": "done"
+    },
+    {
+      "slug": "rwb-contract",
+      "title": "Repo Wiki Builder — hợp đồng văn bản",
+      "summary": "SKILL.md + references/formats.md: ba chế độ lite/full/incremental, sáu bất biến, layout docs/wiki/, quy trình 4 bước, schema manifest.json, tám anti-pattern.",
+      "sources": [
+        "repo-wiki-builder/SKILL.md",
+        "repo-wiki-builder/references/formats.md"
+      ],
+      "depends_on": [],
+      "status": "done"
+    },
+    {
+      "slug": "rwb-scripts",
+      "title": "Repo Wiki Builder — 5 script stdlib",
+      "summary": "4 CLI + common.py, thuần stdlib. diff_stale có --working quét thay đổi chưa commit; chỉ bốn chỗ ghi đĩa, đều sau cờ.",
+      "sources": [
+        "repo-wiki-builder/scripts/"
+      ],
+      "depends_on": [
+        "rwb-contract"
+      ],
+      "status": "done"
+    },
+    {
+      "slug": "packaging",
+      "title": "Đóng gói và phân phối",
+      "summary": "README.md, .gitignore và ba bản LICENSE: luật không để SKILL.md ở gốc, lệnh cài qua npx skills, mẫu AGENTS.md/CLAUDE.md cho cả hai skill, cách gọi ba chế độ lite/full/incremental, docs/wiki/ commit hay exclude.",
+      "sources": [
+        "README.md",
+        ".gitignore",
+        "LICENSE",
+        "universal-software-engineering/LICENSE",
+        "repo-wiki-builder/LICENSE"
+      ],
+      "depends_on": [],
+      "status": "done"
+    }
+  ],
+  "pages": []
+}

@@ -1,2 +1,6 @@
 # Thư mục sinh tự động của Qoder IDE
 .qoder/
+
+# Python bytecode (scripts của skill)
+__pycache__/
+*.pyc
