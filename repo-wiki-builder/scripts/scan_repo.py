@@ -124,6 +124,26 @@ def _record_file(
         state["entries"].append(rel)
 
 
+def _iter_repo_files(root: Path, wiki_rel: str) -> list[Path]:
+    rc, out, _err = run_git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
+    if rc == 0:
+        rels: set[str] = set()
+        for raw in out.split("\0"):
+            rel = raw.replace("\\", "/").strip()
+            if not rel or (wiki_rel and (rel == wiki_rel or rel.startswith(wiki_rel + "/"))):
+                continue
+            if any(part in SKIP_DIRS for part in rel.split("/")[:-1]):
+                continue
+            rels.add(rel)
+        return [root / rel for rel in sorted(rels)]
+    found: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        _prune_dirs(root, dirpath, dirnames, wiki_rel)
+        base = Path(dirpath)
+        found.extend(base / name for name in sorted(filenames))
+    return found
+
+
 def read_profile(root: Path, wiki_dir: str = "docs/wiki") -> dict[str, object]:
     state: dict[str, object] = {
         "languages": {}, "top_dirs": {}, "manifests": [], "entries": [],
@@ -132,21 +152,18 @@ def read_profile(root: Path, wiki_dir: str = "docs/wiki") -> dict[str, object]:
     }
     wiki_rel = Path(wiki_dir).as_posix().strip("/")
 
-    for dirpath, dirnames, filenames in os.walk(root):
-        _prune_dirs(root, dirpath, dirnames, wiki_rel)
-        for name in sorted(filenames):
-            path = Path(dirpath) / name
-            try:
-                if not path.is_file() or path.stat().st_size > MAX_FILE_BYTES:
-                    continue
-            except OSError:
+    for path in _iter_repo_files(root, wiki_rel):
+        try:
+            if not path.is_file() or path.stat().st_size > MAX_FILE_BYTES:
                 continue
-            if _is_binary(path):
-                state["binary_skipped"] = int(state["binary_skipped"]) + 1
-                continue
-            counted = _count_lines(path)
-            if counted is not None:
-                _record_file(path, root, counted, state)
+        except OSError:
+            continue
+        if _is_binary(path):
+            state["binary_skipped"] = int(state["binary_skipped"]) + 1
+            continue
+        counted = _count_lines(path)
+        if counted is not None:
+            _record_file(path, root, counted, state)
 
     big_files = sorted(state["big_files"], key=lambda item: -int(item["lines"]))
     return {

@@ -1,6 +1,6 @@
 """Đối chiếu git diff từ baseline_commit với modules/pages trong _meta/manifest.json.
 
-Chạy:  python scripts/diff_stale.py [REPO_ROOT] [--wiki-dir docs/wiki] [--since COMMIT] [--working] [--apply]"""
+Chạy:  python scripts/diff_stale.py [REPO_ROOT] [--wiki-dir docs/wiki] [--since COMMIT] [--working] [--apply] [--set-baseline]"""
 
 from __future__ import annotations
 
@@ -115,6 +115,18 @@ def _print_report(
         print(f"- {path}")
 
 
+def _set_baseline(root: Path, manifest_path: Path, manifest: dict) -> int:
+    rc, out, stderr = run_git(root, ["rev-parse", "HEAD"])
+    if rc != 0 or not out.strip():
+        print(f"LỖI lấy HEAD: {stderr.strip() or out.strip() or 'không phải repo git'}", file=sys.stderr)
+        return 2
+    head = out.strip()
+    manifest["baseline_commit"] = head
+    save_json(manifest_path, manifest)
+    print(f"ĐÃ GHI: baseline_commit = {head[:12]} ({manifest_path.relative_to(root).as_posix()})")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     force_utf8()
     parser = argparse.ArgumentParser(description="Tìm modules/pages cần cập nhật từ git diff.")
@@ -123,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--since", default="", help="So sánh từ commit này thay cho baseline_commit")
     parser.add_argument("--working", action="store_true", help="Quét cả thay đổi chưa commit và file untracked")
     parser.add_argument("--apply", action="store_true", help="Chuyển status='done' -> 'stale' trong manifest.json")
+    parser.add_argument("--set-baseline", action="store_true", help="Ghi git HEAD hiện tại vào baseline_commit")
     ns = parser.parse_args(argv)
 
     root = Path(ns.repo_root).expanduser().resolve()
@@ -131,6 +144,8 @@ def main(argv: list[str] | None = None) -> int:
     if err or manifest is None:
         print(f"LỖI: {err}", file=sys.stderr)
         return 2
+    if ns.set_baseline:
+        return _set_baseline(root, manifest_path, manifest)
 
     baseline = (ns.since or str(manifest.get("baseline_commit") or "")).strip()
     if not baseline:

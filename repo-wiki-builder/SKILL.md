@@ -1,7 +1,7 @@
 ---
 name: repo-wiki-builder
 license: MIT
-description: "Sinh bản đồ kiến trúc và wiki tinh gọn cho repo vào docs/wiki/ với 2 tầng: lite (mặc định — ARCHITECTURE.md + 1 file ngắn mỗi module để AI đọc nhanh trong 1 lượt) và full (xây chồng lên lite, thêm pages/ giải thích sâu cho người đọc). Không ép số từ, số sơ đồ hay khung H2 cứng; kiểm chứng sự thật bằng link tương đối tới đúng file + khoảng dòng thật và cập nhật tăng dần qua git diff. Dùng khi cần lập bản đồ repo, tạo/cập nhật repo wiki, tài liệu hoá kiến trúc mã nguồn. Trigger words — repo wiki, bản đồ repo, architecture doc, làm wiki, lập wiki, cập nhật wiki, docs/wiki, module map."
+description: "Sinh bản đồ kiến trúc và wiki tinh gọn 2 tầng vào docs/wiki/: lite (mặc định, gọn cho AI) và full (mở rộng cho người đọc), kèm script kiểm chứng link/dòng nguồn và cập nhật tăng dần qua git diff. Dùng khi lập bản đồ repo, tạo/cập nhật repo wiki, tài liệu hoá kiến trúc mã nguồn. Trigger words — repo wiki, bản đồ repo, architecture doc, làm wiki, lập wiki, cập nhật wiki, docs/wiki, module map."
 compatibility: "Cần Python 3.9+ (thuần stdlib). Không cần runtime hay MCP riêng."
 ---
 
@@ -64,6 +64,8 @@ python "$SKILL_DIR/scripts/scan_repo.py" .
 
 Đọc `references/formats.md` trước khi ghi file đầu tiên. Tạo `docs/wiki/_meta/manifest.json` (`repo_root` luôn là `"."`):
 
+- **Chọn `locale`:** theo ngôn ngữ người dùng đang trao đổi (mặc định `vi` khi trao đổi tiếng Việt, hoặc theo ngôn ngữ `README` nếu chưa rõ).
+- **Repo lớn (nhiều trăm file / monorepo):** gom ở mức package/subsystem chính (~8–15 module ở `lite`); nếu phạm vi quá rộng thì đề xuất thu hẹp để user duyệt thay vì đọc càn toàn cây.
 - Liệt kê `modules[]` theo ranh giới code/import/build thật (không chép mù 1-1 từng thư mục con nhỏ).
 - Nếu chạy **`full`**: thêm `pages[]` cho các chủ đề đáng đọc (kiến trúc tổng thể, luồng dữ liệu chính, quyết định thiết kế, hướng dẫn cài/test/sự cố). **Gom file nhỏ đồng dạng** (< ~60 dòng/file) thành 1 trang tổng hợp. In danh sách `pages[]` (title + goal + số nguồn) để **user duyệt trước khi viết**.
 - Giữ mục chưa viết ở `status: "planned"` để link chéo chỉ báo cảnh báo `PENDING_PAGE`, không báo lỗi `BROKEN_LINK`.
@@ -85,7 +87,7 @@ python "$SKILL_DIR/scripts/validate_wiki.py" .
 ```
 
 - Lặp sửa → chạy lại `validate_wiki.py` tới khi **0 lỗi** (dùng `--fix` nếu chỉ sai prefix `../` khớp duy nhất 1 file; dùng `--strict` nếu muốn sạch cả cảnh báo).
-- Ghi `baseline_commit` = git HEAD hiện tại vào `_meta/manifest.json` (repo chưa có git thì để `""` và nói rõ). Nếu working tree đang `dirty` (có file sửa/untracked chưa commit), nhắc user cập nhật lại `baseline_commit` sau khi commit để `diff_stale.py` không báo `stale` nhầm.
+- Ghi `baseline_commit` bằng `python "$SKILL_DIR/scripts/diff_stale.py" . --set-baseline` (repo chưa có git thì để `""` và nói rõ). Nếu working tree đang `dirty` (có file sửa/untracked chưa commit), nhắc user chạy lại `--set-baseline` sau khi commit để `diff_stale.py` không báo `stale` nhầm.
 - Tuỳ chọn: hỏi user có muốn thêm 2–3 dòng vào `AGENTS.md`/`CLAUDE.md` trỏ tới `docs/wiki/ARCHITECTURE.md` và `docs/wiki/SUMMARY.md` trước khi grep toàn repo hay không.
 
 ## Cập nhật tăng dần (`incremental`)
@@ -97,7 +99,7 @@ python "$SKILL_DIR/scripts/diff_stale.py" . --apply            # so các commit 
 python "$SKILL_DIR/scripts/diff_stale.py" . --working --apply  # quét cả thay đổi chưa commit trước khi commit
 ```
 
-Script liệt kê `modules`/`pages` có `sources` trúng diff, đánh dấu `status: "stale"` cho mục đang `done`, và báo file mới/sửa chưa node nào phủ. Chỉ viết lại mục `stale` (và thêm node nếu thật sự cần), sau đó chạy lại bước 4 và cập nhật `baseline_commit` (nếu cập nhật trước khi commit thì giữ `baseline_commit` ở HEAD cũ cho tới khi commit xong).
+Script liệt kê `modules`/`pages` có `sources` trúng diff, đánh dấu `status: "stale"` cho mục đang `done`, và báo file mới/sửa chưa node nào phủ. Chỉ viết lại mục `stale` (và thêm node nếu thật sự cần), sau đó chạy lại bước 4 và cập nhật `baseline_commit` bằng `diff_stale.py . --set-baseline` (nếu cập nhật trước khi commit thì giữ `baseline_commit` ở HEAD cũ cho tới khi commit xong).
 
 ## Anti-pattern cần tránh
 
@@ -117,7 +119,7 @@ Script liệt kê `modules`/`pages` có `sources` trúng diff, đánh dấu `sta
 | `python "$SKILL_DIR/scripts/scan_repo.py" [ROOT] [--wiki-dir docs/wiki] [--out FILE]` | Tóm tắt repo (git, ngôn ngữ, thư mục, manifest, điểm vào, test, CI, file lớn). Chỉ ghi JSON khi có `--out`. |
 | `python "$SKILL_DIR/scripts/sync_index.py" [ROOT] [--wiki-dir docs/wiki]` | Sinh lại `SUMMARY.md` từ `_meta/manifest.json` theo `locale` (`vi`/`en`). |
 | `python "$SKILL_DIR/scripts/validate_wiki.py" [ROOT] [--wiki-dir docs/wiki] [--only SUBSTR] [--fix] [--strict]` | Kiểm chứng metadata, file tồn tại, đúng 1 H1, cấm `file://`, link tương đối và khoảng dòng `#Lx-Ly` thật. Bỏ qua link nằm trong code fence/inline code (vẫn kiểm link có nhãn bọc backtick). Exit 0 khi sạch. |
-| `python "$SKILL_DIR/scripts/diff_stale.py" [ROOT] [--wiki-dir docs/wiki] [--since COMMIT] [--working] [--apply]` | Đối chiếu `git diff` với `sources` của `modules[]`/`pages[]`, báo file chưa phủ; `--working` quét cả thay đổi chưa commit/untracked; `--apply` chuyển `done` → `stale`. |
+| `python "$SKILL_DIR/scripts/diff_stale.py" [ROOT] [--wiki-dir docs/wiki] [--since COMMIT] [--working] [--apply] [--set-baseline]` | Đối chiếu `git diff` với `sources` của `modules[]`/`pages[]`, báo file chưa phủ; `--working` quét cả thay đổi chưa commit/untracked; `--apply` chuyển `done` → `stale`; `--set-baseline` ghi `HEAD` hiện tại vào `baseline_commit`. |
 
 Tất cả thuần stdlib, chạy được trên Windows (`python`) và POSIX (`python3`). Scripts tự ép UTF-8 khi in; nếu viết script tạm xử lý tiếng Việt trên Windows, đặt `PYTHONIOENCODING=utf-8` và ghi file thay vì nhét regex có backslash vào heredoc.
 

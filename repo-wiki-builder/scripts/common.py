@@ -21,7 +21,7 @@ SKIP_DIRS = {
     ".git", ".hg", ".svn", ".idea", ".vscode", "node_modules", "bower_components",
     "dist", "build", "out", "target", "coverage", ".next", ".nuxt", ".cache",
     ".venv", "venv", "env", "__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache",
-    ".gradle", ".dart_tool", "Pods", "DerivedData", "vendor", "bin", "obj",
+    ".gradle", ".dart_tool", "Pods", "DerivedData", "vendor", "obj",
     ".terraform", ".serverless", "webroot_cache", ".qoder", ".claude", ".cursor", ".codex", ".aider",
 }
 

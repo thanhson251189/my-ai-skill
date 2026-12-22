@@ -80,10 +80,12 @@ Dán đoạn sau vào `AGENTS.md` (hoặc `CLAUDE.md`) ở gốc dự án hoặc
 
 ```markdown
 ## Bản đồ mã nguồn
-- Nếu repo chưa có `docs/wiki/` (bỏ qua thư mục chỉ vài file đơn lẻ hoặc câu hỏi khái niệm không đụng repo), tự chạy skill `repo-wiki-builder` ở chế độ `lite` trước khi tìm kiếm diện rộng.
+- Nếu repo chưa có `docs/wiki/` (bỏ qua thư mục chỉ vài file đơn lẻ hoặc câu hỏi khái niệm không đụng repo), hỏi xác nhận một câu trước khi chạy skill `repo-wiki-builder` chế độ `lite` lần đầu.
 - Nếu repo đã có `docs/wiki/`, đọc `docs/wiki/ARCHITECTURE.md` và `docs/wiki/SUMMARY.md` trước khi grep toàn repo; khi làm việc trong một module cụ thể, đọc trước `docs/wiki/modules/<slug>.md`.
 - Không tự cập nhật wiki sau các sửa nhỏ lẻ; trước khi commit thay đổi đáng kể, tự chạy skill `repo-wiki-builder` chế độ `incremental` (`diff_stale.py --working --apply`) để cập nhật các mục bị ảnh hưởng trong `docs/wiki/`.
 ```
+
+*(Muốn agent tự chạy `lite` ngay không cần hỏi thì đổi "hỏi xác nhận một câu trước khi chạy" thành "tự chạy".)*
 
 ### Xử lý git cho `docs/wiki/`
 
