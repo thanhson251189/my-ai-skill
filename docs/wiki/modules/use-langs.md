@@ -4,13 +4,13 @@ Thư mục [`references/`](../../../universal-software-engineering/references/py
 
 ## Khuôn chung
 
-14/15 file mở cùng một khung ba mảng: repo tự khai báo ở đâu → bẫy phải biết → lỗi kinh điển. [`python.md`](../../../universal-software-engineering/references/python.md#L9) chỉ chỗ tra dependency và lệnh check; [`python.md`](../../../universal-software-engineering/references/python.md#L16-L20) gom bẫy. [`office-automation.md`](../../../universal-software-engineering/references/office-automation.md#L3-L15) là ngoại lệ: nó tổ chức theo đối tượng (Word/Excel/PPT/PDF) vì công cụ ở đây là MCP server chứ không phải toolchain.
+14/15 file mở cùng một khung ba mảng: repo tự khai báo ở đâu → bẫy phải biết → lỗi kinh điển. [`python.md`](../../../universal-software-engineering/references/python.md#L3-L6) chỉ chỗ tra dependency và lệnh check; [`python.md`](../../../universal-software-engineering/references/python.md#L8-L13) gom bẫy. [`office-automation.md`](../../../universal-software-engineering/references/office-automation.md#L3-L15) là ngoại lệ: nó tổ chức theo đối tượng (Word/Excel/PPT/PDF) vì công cụ ở đây là MCP server chứ không phải toolchain.
 
 ## Bảng tra nhanh
 
 | File | Dòng | Bẫy đặc trưng | Mốc |
 |---|---|---|---|
-| [`python.md`](../../../universal-software-engineering/references/python.md) | 21 | virtualenv và định dạng ngày | [`L16-L20`](../../../universal-software-engineering/references/python.md#L16-L20) |
+| [`python.md`](../../../universal-software-engineering/references/python.md) | 21 | pytest thoát 5 khi chưa có test, hint không có checker | [`L8-L13`](../../../universal-software-engineering/references/python.md#L8-L13) |
 | [`rust.md`](../../../universal-software-engineering/references/rust.md) | 22 | pin toolchain, cargo feature | [`L13-L18`](../../../universal-software-engineering/references/rust.md#L13-L18) |
 | [`typescript.md`](../../../universal-software-engineering/references/typescript.md) | 22 | `tsconfig` khai khác chỗ chạy | [`L10-L17`](../../../universal-software-engineering/references/typescript.md#L10-L17) |
 | [`go.md`](../../../universal-software-engineering/references/go.md) | 24 | `go.mod` ≠ phiên bản Go thực dùng | [`L9-L16`](../../../universal-software-engineering/references/go.md#L9-L16) |

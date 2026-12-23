@@ -17,8 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from common import (  # noqa: E402
     ALLOWED_MODES, ALLOWED_STATUS, BINARY_EXTENSIONS, SKIP_DIRS, SLUG_RE,
-    fenced_lines, force_utf8, is_abs_path, link_to_repo_file, load_json,
-    module_relpath, page_relpath, run_git,
+    extract_manifest_items, fenced_lines, force_utf8, glob_pattern_error,
+    is_abs_path, is_within_root, link_to_repo_file, load_json, module_relpath,
+    page_relpath, run_git,
 )
 
 HEADING1_RE = re.compile(r"^#\s+\S")
@@ -48,13 +49,63 @@ def _load_repo_files(root: Path, wiki_rel: str) -> list[str]:
     return found
 
 
-def _check_sources(meta_path: Path, label: str, sources: list, root: Path, add: AddFn) -> None:
-    for entry in sources:
-        pattern = str(entry).replace("\\", "/").rstrip("/")
-        if not pattern:
+def _escapes_repo_pattern(pattern: str) -> bool:
+    """Phát hiện đường dẫn/glob tương đối chứa '..' đi ra ngoài gốc repo."""
+    depth = 0
+    for part in pattern.replace("\\", "/").split("/"):
+        if not part or part == ".":
             continue
+        if part == "..":
+            depth -= 1
+            if depth < 0:
+                return True
+        else:
+            depth += 1
+    return False
+
+
+def _check_sources(meta_path: Path, label: str, sources: object, root: Path, add: AddFn) -> None:
+    if sources is None:
+        return
+    if not isinstance(sources, list):
+        add(meta_path, "BAD_MANIFEST", f"{label}: sources phải là mảng", "error")
+        return
+    for entry in sources:
+        if not isinstance(entry, str):
+            add(meta_path, "BAD_MANIFEST", f"{label}: phần tử sources phải là chuỗi", "error")
+            continue
+        norm = entry.replace("\\", "/").strip()
+        if not norm:
+            add(meta_path, "MISSING_SOURCE", f"{label}: nguồn rỗng", "error")
+            continue
+        if is_abs_path(norm):
+            add(
+                meta_path,
+                "ABS_SOURCE",
+                f"{label}: nguồn '{entry}' là đường dẫn tuyệt đối — chỉ dùng đường dẫn tương đối trong repo",
+                "error",
+            )
+            continue
+        if _escapes_repo_pattern(norm):
+            add(meta_path, "OUTSIDE_REPO", f"{label}: nguồn '{entry}' trỏ ra ngoài repo", "error")
+            continue
+        if any(ch in norm for ch in "*?["):
+            gerr = glob_pattern_error(norm)
+            if gerr:
+                add(meta_path, "BAD_SOURCE", f"{label}: nguồn '{entry}' — {gerr}", "error")
+                continue
+            matches = [Path(p) for p in glob.glob(str(root / norm), recursive=True)]
+            outside = [m for m in matches if not is_within_root(m, root)]
+            if outside:
+                add(meta_path, "OUTSIDE_REPO", f"{label}: nguồn '{entry}' khớp đường dẫn ngoài repo", "error")
+            if not matches:
+                add(meta_path, "MISSING_SOURCE", f"{label}: nguồn '{entry}' không tồn tại trong repo", "error")
+            continue
+        pattern = norm.rstrip("/") or "."
         target = root / pattern
-        if not target.exists() and not glob.glob(str(target), recursive=True):
+        if not is_within_root(target, root):
+            add(meta_path, "OUTSIDE_REPO", f"{label}: nguồn '{entry}' trỏ ra ngoài repo", "error")
+        elif not target.exists():
             add(meta_path, "MISSING_SOURCE", f"{label}: nguồn '{entry}' không tồn tại trong repo", "error")
 
 
@@ -62,16 +113,26 @@ def _check_meta(
     meta_path: Path, manifest: dict, modules: list[dict], pages: list[dict],
     mod_map: dict[str, dict], page_map: dict[str, dict], root: Path, add: AddFn,
 ) -> None:
-    recorded = str(manifest.get("repo_root") or "")
-    if not recorded:
+    raw_root = manifest.get("repo_root")
+    if "repo_root" in manifest and raw_root is not None and not isinstance(raw_root, str):
+        add(meta_path, "BAD_MANIFEST", "trường 'repo_root' phải là chuỗi", "error")
+    elif not raw_root:
         add(meta_path, "NO_REPO_ROOT", "thiếu trường repo_root trong manifest.json", "warn")
-    elif is_abs_path(recorded):
-        add(meta_path, "ABS_REPO_ROOT", f"repo_root '{recorded}' là đường dẫn tuyệt đối — đổi sang '.'", "error")
-    elif (root / recorded).resolve() != root.resolve():
-        add(meta_path, "REPO_ROOT_MISMATCH", f"repo_root '{recorded}' không trỏ tới '{root.name}'", "error")
-    mode = str(manifest.get("mode") or "lite")
-    if mode not in ALLOWED_MODES:
-        add(meta_path, "BAD_MODE", f"mode '{mode}' phải thuộc {sorted(ALLOWED_MODES)}", "error")
+    elif is_abs_path(raw_root):
+        add(meta_path, "ABS_REPO_ROOT", f"repo_root '{raw_root}' là đường dẫn tuyệt đối — đổi sang '.'", "error")
+    elif (root / raw_root).resolve() != root.resolve():
+        add(meta_path, "REPO_ROOT_MISMATCH", f"repo_root '{raw_root}' không trỏ tới '{root.name}'", "error")
+    repo = manifest.get("repo")
+    if repo is not None and not isinstance(repo, dict):
+        add(meta_path, "BAD_MANIFEST", "trường 'repo' phải là object", "error")
+    if "mode" in manifest and manifest["mode"] is not None:
+        raw_mode = manifest["mode"]
+        if not isinstance(raw_mode, str):
+            add(meta_path, "BAD_MANIFEST", "trường 'mode' phải là chuỗi", "error")
+        elif raw_mode not in ALLOWED_MODES:
+            add(meta_path, "BAD_MODE", f"mode '{raw_mode}' phải thuộc {sorted(ALLOWED_MODES)}", "error")
+    if "locale" in manifest and manifest["locale"] is not None and not isinstance(manifest["locale"], str):
+        add(meta_path, "BAD_MANIFEST", "trường 'locale' phải là chuỗi", "error")
     _check_items_meta(meta_path, "module", modules, mod_map, root, add)
     _check_items_meta(meta_path, "page", pages, page_map, root, add)
 
@@ -79,23 +140,48 @@ def _check_meta(
 def _check_items_meta(
     meta_path: Path, kind: str, items: list[dict], by_slug: dict[str, dict], root: Path, add: AddFn,
 ) -> None:
-    if len(by_slug) != len(items):
+    str_slugs = [item["slug"] for item in items if isinstance(item.get("slug"), str)]
+    if len(set(str_slugs)) != len(str_slugs):
         add(meta_path, "DUP_SLUG", f"slug trùng lặp trong {kind}s[]", "error")
     for item in items:
-        slug = str(item.get("slug") or "")
-        if not SLUG_RE.match(slug):
-            add(meta_path, "SLUG_FORMAT", f"{kind} slug '{slug}' phải dạng kebab-case ASCII", "error")
-        status = str(item.get("status") or "done")
-        if status not in ALLOWED_STATUS:
-            add(meta_path, "STATUS", f"{kind} '{slug}': status '{status}' không hợp lệ", "error")
-        if kind == "module":
-            for dep in (str(d) for d in (item.get("depends_on") or [])):
-                if dep == slug:
-                    add(meta_path, "SELF_LINK", f"module '{slug}' tự depends_on chính nó", "error")
-                elif dep not in by_slug:
-                    add(meta_path, "UNKNOWN_MODULE", f"module '{slug}' depends_on '{dep}' không tồn tại", "error")
+        raw_slug = item.get("slug")
+        if not isinstance(raw_slug, str):
+            add(meta_path, "BAD_MANIFEST", f"{kind}: slug phải là chuỗi", "error")
+            slug = ""
         else:
-            parent = str(item.get("parent") or "")
+            slug = raw_slug
+            if not SLUG_RE.match(slug):
+                add(meta_path, "SLUG_FORMAT", f"{kind} slug '{slug}' phải dạng kebab-case ASCII", "error")
+        if "status" in item and item["status"] is not None:
+            raw_status = item["status"]
+            if not isinstance(raw_status, str):
+                add(meta_path, "BAD_MANIFEST", f"{kind} '{slug}': status phải là chuỗi", "error")
+            elif raw_status not in ALLOWED_STATUS:
+                add(meta_path, "STATUS", f"{kind} '{slug}': status '{raw_status}' không hợp lệ", "error")
+        if kind == "module":
+            raw_deps = item.get("depends_on")
+            if raw_deps is not None and not isinstance(raw_deps, list):
+                add(meta_path, "BAD_MANIFEST", f"module '{slug}': depends_on phải là mảng", "error")
+            elif isinstance(raw_deps, list):
+                for raw_dep in raw_deps:
+                    if not isinstance(raw_dep, str):
+                        add(meta_path, "BAD_MANIFEST", f"module '{slug}': phần tử depends_on phải là chuỗi", "error")
+                        continue
+                    if raw_dep == slug:
+                        add(meta_path, "SELF_LINK", f"module '{slug}' tự depends_on chính nó", "error")
+                    elif raw_dep not in by_slug:
+                        add(meta_path, "UNKNOWN_MODULE", f"module '{slug}' depends_on '{raw_dep}' không tồn tại", "error")
+        else:
+            if "ordinal" in item and item["ordinal"] is not None:
+                ordinal = item["ordinal"]
+                if isinstance(ordinal, bool) or not isinstance(ordinal, int):
+                    add(meta_path, "BAD_MANIFEST", f"page '{slug}': ordinal phải là số nguyên", "error")
+            raw_parent = item.get("parent")
+            if "parent" in item and raw_parent is not None and not isinstance(raw_parent, str):
+                add(meta_path, "BAD_MANIFEST", f"page '{slug}': parent phải là chuỗi", "error")
+                parent = ""
+            else:
+                parent = raw_parent or ""
             if parent and parent not in by_slug:
                 add(meta_path, "PARENT_MISSING", f"page '{slug}' có parent '{parent}' không tồn tại", "error")
             seen, curr = set(), slug
@@ -105,7 +191,7 @@ def _check_items_meta(
                     break
                 seen.add(curr)
                 curr = str((by_slug.get(curr) or {}).get("parent") or "")
-        _check_sources(meta_path, f"{kind} '{slug}'", item.get("sources") or [], root, add)
+        _check_sources(meta_path, f"{kind} '{slug}'", item.get("sources"), root, add)
 
 
 def _check_range(page_file: Path, raw: str, target: Path, start: int, end: int, add: AddFn) -> None:
@@ -132,7 +218,7 @@ def _is_pending(raw: str, page_file: Path, wiki: Path, planned_rels: set[str]) -
     return rel in planned_rels
 
 
-def _check_md_file(page_file: Path, wiki: Path, planned_rels: set[str], add: AddFn) -> list[str]:
+def _check_md_file(page_file: Path, root: Path, wiki: Path, planned_rels: set[str], add: AddFn) -> list[str]:
     lines = page_file.read_text(encoding="utf-8", errors="replace").splitlines()
     fenced = fenced_lines(lines)
     h1_count = sum(1 for i, ln in enumerate(lines) if i not in fenced and HEADING1_RE.match(ln))
@@ -149,7 +235,19 @@ def _check_md_file(page_file: Path, wiki: Path, planned_rels: set[str], add: Add
             if raw.startswith("file://"):
                 add(page_file, "FILE_SCHEME", f"link '{raw}' dùng file:// — đổi sang đường dẫn tương đối", "error")
                 continue
-            target = (page_file.parent / raw.split("#", 1)[0]).resolve()
+            path_part = raw.split("#", 1)[0]
+            if is_abs_path(path_part):
+                add(
+                    page_file,
+                    "ABS_LINK",
+                    f"link '{raw}' dùng đường dẫn tuyệt đối — đổi sang đường dẫn tương đối trong repo",
+                    "error",
+                )
+                continue
+            target = (page_file.parent / path_part).resolve()
+            if not is_within_root(target, root):
+                add(page_file, "OUTSIDE_REPO", f"link '{raw}' trỏ ra ngoài repo", "error")
+                continue
             if not target.exists():
                 if _is_pending(raw, page_file, wiki, planned_rels):
                     add(page_file, "PENDING_PAGE", f"link '{raw}' trỏ tới mục đang planned", "warn")
@@ -177,7 +275,12 @@ def _match_repo_file(path_part: str, repo_files: list[str]) -> list[str]:
     return [f for f in repo_files if Path(f).name.lower() == name]
 
 
-def _apply_fixes(broken: list[str], page_file: Path, root: Path, repo_files: list[str], add: AddFn) -> None:
+def _apply_fixes(
+    broken: list[str], page_file: Path, root: Path, wiki: Path, repo_files: list[str], add: AddFn,
+) -> None:
+    if not is_within_root(page_file, wiki):
+        add(page_file, "OUTSIDE_WIKI", f"không tự sửa '{page_file.name}': nằm ngoài thư mục wiki", "error")
+        return
     if not repo_files:
         add(page_file, "FIX_SKIP", "không có danh sách file repo để tự sửa link", "warn")
         return
@@ -286,9 +389,12 @@ def validate(root: Path, wiki: Path, only: str, do_fix: bool, strict: bool) -> i
         key = path.relative_to(root).as_posix() if path.is_relative_to(root) else path.as_posix()
         issues.setdefault(key, []).append((code, level, message))
 
-    modules, pages = manifest.get("modules") or [], manifest.get("pages") or []
-    mod_map = {str(m.get("slug") or ""): m for m in modules}
-    page_map = {str(p.get("slug") or ""): p for p in pages}
+    modules, mod_errs = extract_manifest_items(manifest, "modules")
+    pages, page_errs = extract_manifest_items(manifest, "pages")
+    for msg in (*mod_errs, *page_errs):
+        add(meta_path, "BAD_MANIFEST", msg, "error")
+    mod_map = {m["slug"]: m for m in modules if isinstance(m.get("slug"), str)}
+    page_map = {p["slug"]: p for p in pages if isinstance(p.get("slug"), str)}
     if not only:
         _check_meta(meta_path, manifest, modules, pages, mod_map, page_map, root, add)
 
@@ -302,6 +408,9 @@ def validate(root: Path, wiki: Path, only: str, do_fix: bool, strict: bool) -> i
             continue
         matched += 1
         target = wiki / rel
+        if not is_within_root(target, wiki):
+            add(meta_path, "OUTSIDE_WIKI", f"mục '{slug}' sinh đường dẫn '{rel}' nằm ngoài thư mục wiki", "error")
+            continue
         if not target.is_file():
             if status == "planned":
                 planned += 1
@@ -310,9 +419,9 @@ def validate(root: Path, wiki: Path, only: str, do_fix: bool, strict: bool) -> i
                 add(target, code, f"'{slug}' (status={status}) thiếu file {rel}", "error")
             continue
         checked += 1
-        broken = _check_md_file(target, wiki, planned_rels, add)
+        broken = _check_md_file(target, root, wiki, planned_rels, add)
         if do_fix and broken:
-            _apply_fixes(broken, target, root, repo_files, add)
+            _apply_fixes(broken, target, root, wiki, repo_files, add)
 
     if only and matched == 0:
         add(meta_path, "ONLY_NO_MATCH", f"không có mục nào khớp --only '{only}'", "error")

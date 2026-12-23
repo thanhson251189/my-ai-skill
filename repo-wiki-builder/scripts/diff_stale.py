@@ -10,7 +10,10 @@ from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import SKIP_DIRS, force_utf8, load_json, matches_scope, run_git, save_json  # noqa: E402
+from common import (  # noqa: E402
+    SKIP_DIRS, extract_manifest_items, force_utf8, glob_pattern_error,
+    load_json, matches_scope, run_git, save_json,
+)
 
 
 def _parse_name_status(output: str) -> dict[str, set[str]]:
@@ -115,7 +118,51 @@ def _print_report(
         print(f"- {path}")
 
 
-def _set_baseline(root: Path, manifest_path: Path, manifest: dict) -> int:
+def _dirty_paths_outside_wiki(root: Path, wiki_rel: str) -> list[str]:
+    rc, out, _err = run_git(root, ["status", "--porcelain", "-z", "--untracked-files=all"])
+    if rc != 0 or not out:
+        return []
+    tokens = out.split("\0")
+    dirty: set[str] = set()
+    i = 0
+    while i < len(tokens):
+        entry = tokens[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        status = entry[:2]
+        path = entry[3:].replace("\\", "/")
+        if path and not _is_ignored(path, wiki_rel):
+            dirty.add(path)
+        if ("R" in status or "C" in status) and i < len(tokens):
+            old_path = tokens[i].replace("\\", "/")
+            i += 1
+            if old_path and not _is_ignored(old_path, wiki_rel):
+                dirty.add(old_path)
+    return sorted(dirty)
+
+
+def _validate_item_sources(items: list[dict], key: str) -> list[str]:
+    errors: list[str] = []
+    for item in items:
+        slug = str(item.get("slug") or "")
+        sources = item.get("sources")
+        if sources is None:
+            continue
+        if not isinstance(sources, list):
+            errors.append(f"{key} '{slug}': sources phải là mảng")
+            continue
+        if any(not isinstance(src, str) for src in sources):
+            errors.append(f"{key} '{slug}': phần tử sources phải là chuỗi")
+            continue
+        for src in sources:
+            gerr = glob_pattern_error(src)
+            if gerr:
+                errors.append(f"{key} '{slug}': nguồn '{src}' — {gerr}")
+    return errors
+
+
+def _set_baseline(root: Path, manifest_path: Path, manifest: dict, wiki_rel: str) -> int:
     rc, out, stderr = run_git(root, ["rev-parse", "HEAD"])
     if rc != 0 or not out.strip():
         print(f"LỖI lấy HEAD: {stderr.strip() or out.strip() or 'không phải repo git'}", file=sys.stderr)
@@ -124,6 +171,15 @@ def _set_baseline(root: Path, manifest_path: Path, manifest: dict) -> int:
     manifest["baseline_commit"] = head
     save_json(manifest_path, manifest)
     print(f"ĐÃ GHI: baseline_commit = {head[:12]} ({manifest_path.relative_to(root).as_posix()})")
+    dirty = _dirty_paths_outside_wiki(root, wiki_rel)
+    if dirty:
+        preview = ", ".join(dirty[:5])
+        if len(dirty) > 5:
+            preview += f", +{len(dirty) - 5} file khác"
+        print(
+            f"CẢNH BÁO: có {len(dirty)} thay đổi ngoài {wiki_rel or 'wiki'} chưa commit ({preview}). "
+            "Chạy lại --set-baseline sau khi commit để diff_stale.py không bỏ sót chúng."
+        )
     return 0
 
 
@@ -144,8 +200,21 @@ def main(argv: list[str] | None = None) -> int:
     if err or manifest is None:
         print(f"LỖI: {err}", file=sys.stderr)
         return 2
+    wiki_rel = Path(ns.wiki_dir).as_posix().strip("/")
     if ns.set_baseline:
-        return _set_baseline(root, manifest_path, manifest)
+        return _set_baseline(root, manifest_path, manifest, wiki_rel)
+
+    modules, mod_errs = extract_manifest_items(manifest, "modules")
+    pages, page_errs = extract_manifest_items(manifest, "pages")
+    errors = [*mod_errs, *page_errs]
+    if not mod_errs:
+        errors.extend(_validate_item_sources(modules, "module"))
+    if not page_errs:
+        errors.extend(_validate_item_sources(pages, "page"))
+    if errors:
+        for msg in errors:
+            print(f"LỖI: {msg}", file=sys.stderr)
+        return 2
 
     baseline = (ns.since or str(manifest.get("baseline_commit") or "")).strip()
     if not baseline:
@@ -157,10 +226,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"LỖI git diff ({baseline}): {err_msg.strip()}", file=sys.stderr)
         return 2
 
-    mod_hits, mod_covered = _match_items(manifest.get("modules") or [], diff)
-    page_hits, page_covered = _match_items(manifest.get("pages") or [], diff)
+    mod_hits, mod_covered = _match_items(modules, diff)
+    page_hits, page_covered = _match_items(pages, diff)
     covered = mod_covered | page_covered
-    wiki_rel = Path(ns.wiki_dir).as_posix().strip("/")
     uncovered = sorted(p for p in diff["added_or_mod"] if p not in covered and not _is_ignored(p, wiki_rel))
 
     _print_report(baseline, diff, dirty, ns.working, mod_hits, page_hits, uncovered)

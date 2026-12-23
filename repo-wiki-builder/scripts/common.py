@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import fnmatch
+from functools import lru_cache
 import json
 import os
 import re
 import subprocess
 import sys
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ALLOWED_STATUS = {"planned", "done", "stale"}
@@ -81,6 +81,31 @@ def is_abs_path(recorded: str) -> bool:
     )
 
 
+def is_within_root(target: Path, root: Path) -> bool:
+    """Kiểm tra target nằm bên trong (hoặc trùng) thư mục gốc repo sau khi resolve."""
+    try:
+        return target.resolve().is_relative_to(root.resolve())
+    except OSError:
+        return False
+
+
+def extract_manifest_items(manifest: dict, key: str) -> tuple[list[dict], list[str]]:
+    """Trích mảng object từ manifest và trả kèm danh sách lỗi kiểu nếu không hợp lệ."""
+    raw = manifest.get(key)
+    if raw is None:
+        return [], []
+    if not isinstance(raw, list):
+        return [], [f"trường '{key}' phải là mảng, nhận được {type(raw).__name__}"]
+    valid: list[dict] = []
+    errors: list[str] = []
+    for idx, item in enumerate(raw):
+        if isinstance(item, dict):
+            valid.append(item)
+        else:
+            errors.append(f"{key}[{idx}] phải là object, nhận được {type(item).__name__}")
+    return valid, errors
+
+
 def module_relpath(slug: str) -> str:
     return f"modules/{slug}.md"
 
@@ -113,17 +138,117 @@ def link_to_repo_file(from_file: Path, repo_root: Path, repo_rel: str) -> str:
         return target.as_posix()
 
 
+@lru_cache(maxsize=256)
+def _glob_to_regex(pattern: str, is_dir: bool = False) -> re.Pattern[str] | None:
+    """Biên dịch POSIX glob sang regex; * và ? không vượt qua dấu /."""
+    out = ["^"]
+    i = 0
+    n = len(pattern)
+    while i < n:
+        if pattern.startswith("/**/", i):
+            out.append("/(?:.*/)?")
+            i += 4
+        elif pattern.startswith("/**", i) and i + 3 == n:
+            out.append("(?:/.*)?")
+            i += 3
+        elif pattern.startswith("**/", i):
+            out.append("(?:.*/)?")
+            i += 3
+        elif pattern.startswith("**", i):
+            out.append(".*")
+            i += 2
+        elif pattern[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif pattern[i] == "?":
+            out.append("[^/]")
+            i += 1
+        elif pattern[i] == "[":
+            j = i + 1
+            if j < n and pattern[j] in ("!", "^"):
+                j += 1
+            if j < n and pattern[j] == "]":
+                j += 1
+            while j < n and pattern[j] != "]":
+                j += 1
+            if j >= n:
+                out.append(r"\[")
+                i += 1
+                continue
+            raw_cls = pattern[i + 1 : j]
+            neg = raw_cls.startswith(("!", "^"))
+            if neg:
+                raw_cls = raw_cls[1:]
+            escaped_cls = raw_cls.replace("\\", "\\\\")
+            if neg:
+                out.append(f"[^/{escaped_cls}]")
+            else:
+                out.append(f"(?!/)[{escaped_cls}]")
+            i = j + 1
+        else:
+            out.append(re.escape(pattern[i]))
+            i += 1
+    out.append("/.*$" if is_dir else "$")
+    try:
+        return re.compile("".join(out))
+    except re.error:
+        return None
+
+
+def _normalize_scope_entry(entry: str) -> tuple[str, bool, bool]:
+    """Chuẩn hoá entry scope; trả (stripped, is_dir_hint, is_valid_non_root)."""
+    raw = entry.replace("\\", "/").strip()
+    if not raw or is_abs_path(raw):
+        return "", False, False
+    norm = re.sub(r"/+", "/", raw)
+    is_dir_hint = norm.endswith("/")
+    cleaned = norm
+    while cleaned.startswith("./"):
+        cleaned = cleaned[2:]
+    stripped = cleaned.rstrip("/")
+    if stripped in ("", "."):
+        return "", is_dir_hint, False
+    return stripped, is_dir_hint, True
+
+
+def glob_pattern_error(entry: str) -> str:
+    """Trả thông báo lỗi nếu mẫu glob trong sources không hợp lệ; rỗng nếu ổn."""
+    stripped, is_dir_hint, ok = _normalize_scope_entry(entry)
+    if not ok or not any(ch in stripped for ch in "*?["):
+        return ""
+    if _glob_to_regex(stripped, is_dir_hint) is None:
+        return "mẫu glob không hợp lệ (kiểm tra khoảng ký tự [...])"
+    return ""
+
+
 def matches_scope(changed_path: str, entry: str) -> bool:
-    norm = entry.replace("\\", "/")
-    stripped = norm.rstrip("/")
-    if not stripped:
+    target = re.sub(r"/+", "/", changed_path.replace("\\", "/").strip())
+    while target.startswith("./"):
+        target = target[2:]
+    target = target.strip("/")
+    if not target:
         return False
-    if changed_path == stripped:
-        return True
-    has_glob = any(ch in stripped for ch in "*?[")
-    if norm.endswith("/") or (not has_glob and changed_path.startswith(stripped + "/")):
-        return changed_path.startswith(stripped + "/")
-    return fnmatch.fnmatch(changed_path, norm) or PurePosixPath(changed_path).match(norm)
+
+    raw = entry.replace("\\", "/").strip()
+    if not raw or is_abs_path(raw):
+        return False
+    norm = re.sub(r"/+", "/", raw)
+    is_dir_hint = norm.endswith("/")
+    cleaned = norm
+    while cleaned.startswith("./"):
+        cleaned = cleaned[2:]
+    stripped = cleaned.rstrip("/")
+    if stripped in ("", "."):
+        parts = [p for p in norm.strip("/").split("/") if p]
+        return bool(parts) and all(p == "." for p in parts)
+
+    if not any(ch in stripped for ch in "*?["):
+        if is_dir_hint:
+            return target.startswith(stripped + "/")
+        return target == stripped or target.startswith(stripped + "/")
+
+    compiled = _glob_to_regex(stripped, is_dir_hint)
+    return bool(compiled and compiled.match(target))
 
 
 def fenced_lines(lines: list[str]) -> set[int]:

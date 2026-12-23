@@ -6,22 +6,22 @@ Module gồm ba file chữ, không có code: [`SKILL.md`](../../../universal-sof
 
 Frontmatter [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L1-L6) khai phạm vi kích hoạt — cả trường hợp người dùng không nhắc "best practice" — và loại trừ hỏi khái niệm thuần tuý, tức skill không nạp khi không có file nào sắp bị sửa.
 
-Mặt trận mở đầu là mặt trận chi phí token: phần đầu [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L8-L20) đặt mười nguyên tắc không phụ thuộc ngôn ngữ, nổi bật là "theo dự án trước" ([:10](../../../universal-software-engineering/SKILL.md#L10)) và cấm tự `commit`/`push` ([:18](../../../universal-software-engineering/SKILL.md#L18)). Bốn quy tắc cốt lõi nằm ở [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L42-L74), trong đó quy tắc "đọc trước khi sửa" đặt điều kiện để không mô tả code chưa đọc.
+Mặt trận mở đầu là mặt trận chi phí token: phần đầu [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L8-L19) đặt mười nguyên tắc không phụ thuộc ngôn ngữ, nổi bật là "theo dự án trước" ([:10](../../../universal-software-engineering/SKILL.md#L10)) và cấm tự `commit`/`push` ([:18](../../../universal-software-engineering/SKILL.md#L18)). Mục quy trình làm việc nằm ở [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L38-L40), cách suy ra lệnh kiểm tra ở [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L42-L54), và định nghĩa "Hoàn thành" gồm bốn quy tắc ở [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L56-L74).
 
-Điều đáng chú ý về mặt thiết kế: file **không pin phiên bản thư viện**. [`README.md`](../../../README.md#L16-L18) giải thích lý do — mọi lệnh lint/test phải suy ra từ chính repo (`pyproject.toml`, `package.json`, `Makefile`) thay vì hardcode `ruff==0.x`. [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L61-L66) hiện thực hoá điều này bằng cách bắt agent nêu lệnh nó định chạy và nguồn gốc của lệnh đó.
+Điều đáng chú ý về mặt thiết kế: file **không pin phiên bản thư viện**. [`README.md`](../../../README.md#L16-L18) giải thích lý do — mọi lệnh lint/test phải suy ra từ chính repo (`pyproject.toml`, `package.json`, `Makefile`) thay vì hardcode `ruff==0.x`. [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L42-L54) hiện thực hoá điều này bằng bốn bước ưu tiên: nhìn repo trước (lệnh đã khai báo → toolchain sẵn có → dự án mới tạo → dừng và báo nếu không chạy được), rồi mới đọc file tham chiếu ngôn ngữ.
 
 ## workflow.md — quy trình 5 bước
 
 [`workflow.md`](../../../universal-software-engineering/references/workflow.md#L5-L24) quy trình hoá thành: hiểu phạm vi → đọc code thật → lập kế hoạch → sửa nhỏ → kiểm chứng. Hai phần cứng nhất nằm ở cuối:
 
-- [`workflow.md`](../../../universal-software-engineering/references/workflow.md#L32-L39) liệt kê nhóm thao tác phải hỏi trước (xoá hàng loạt, `git reset --hard`, push force, đổi CI, ghi đè file chưa commit).
-- [`workflow.md`](../../../universal-software-engineering/references/workflow.md#L44-L46) yêu cầu thu hồi secret ngay khi thấy nó lọt vào commit, thay vì chỉ xoá khỏi log.
+- [`workflow.md`](../../../universal-software-engineering/references/workflow.md#L32-L40) liệt kê nhóm thao tác phải hỏi trước (xoá hàng loạt, `git reset --hard`, `git push --force`, `git stash`/`restore` khi dirty, `DROP TABLE`, ghi đè dữ liệu production).
+- [`workflow.md`](../../../universal-software-engineering/references/workflow.md#L46) yêu cầu thu hồi/đổi secret ngay khi lỡ commit, vì xoá khỏi commit mới không xoá được lịch sử git.
 
-[`workflow.md`](../../../universal-software-engineering/references/workflow.md#L70-L78) chốt định nghĩa "hoàn thành": lệnh kiểm chứng đã chạy thật và nói rõ điều gì *chưa* được kiểm.
+Định nghĩa "hoàn thành" nằm ở [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L56-L74) (chỉ xong khi đã chạy thật lệnh kiểm tra và báo kết quả rõ ràng). Phần cuối [`workflow.md`](../../../universal-software-engineering/references/workflow.md#L70-L78) là mục bàn giao nhiều phiên (`GOAL.md`, `HANDOFF.md`, `lessons.md`) — chỉ dùng khi repo đã có sẵn hoặc người dùng yêu cầu.
 
 ## project-structure.md — khi nào tách file
 
-Đây là file trả lời câu hỏi "code mới để đâu". [`project-structure.md`](../../../universal-software-engineering/references/project-structure.md#L19-L24) đưa ngưỡng định lượng kèm cách đếm dòng (đếm file, không đếm cả thư mục). [`project-structure.md`](../../../universal-software-engineering/references/project-structure.md#L34) nêu ngoại lệ — script ngắn không bị buộc tách. [`project-structure.md`](../../../universal-software-engineering/references/project-structure.md#L38-L41) đặt luật cho code chạm nhiều tính năng: tách theo tính năng, không theo loại file.
+Đây là file trả lời câu hỏi "code mới để đâu". [`project-structure.md`](../../../universal-software-engineering/references/project-structure.md#L19-L24) đưa ngưỡng cảnh báo/đề xuất tách kèm cách đếm dòng (chỉ đếm dòng code, bỏ dòng trống và comment). [`project-structure.md`](../../../universal-software-engineering/references/project-structure.md#L34) nêu ngoại lệ không áp ngưỡng (file test, code sinh tự động, cấu hình/dữ liệu tĩnh, entry point và component UI). [`project-structure.md`](../../../universal-software-engineering/references/project-structure.md#L38-L41) đặt quy tắc giữa các tính năng: không import chéo ruột và chỉ đưa vào `shared/` khi có từ 3 chỗ dùng thực tế.
 
 ## Bảng route 17 dòng
 
@@ -34,8 +34,8 @@ Ba tình huống bảng xử lý riêng: [`SKILL.md`](../../../universal-softwar
 | Bẫy | Hệ quả | Chỗ chặn |
 |---|---|---|
 | Agent đọc hết `references/` | tốn hàng nghìn dòng cho một việc nhỏ | [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L76-L79) |
-| Agent tự bịa lệnh test | báo "đã kiểm" trên lệnh chưa từng chạy | [`workflow.md`](../../../universal-software-engineering/references/workflow.md#L25-L31) |
-| Agent coi cảnh báo dự kiến là lỗi | người dùng không phân biệt được gì nghiêm trọng | [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L55-L59) |
+| Agent tự bịa lệnh test | báo "đã kiểm" trên lệnh chưa từng chạy | [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L52-L58) |
+| Agent coi lỗi môi trường là lỗi code hoặc báo đã kiểm | che mất nguyên nhân thật (thiếu công cụ/quyền/mạng) | [`SKILL.md`](../../../universal-software-engineering/SKILL.md#L61) |
 
 ## Liên kết
 

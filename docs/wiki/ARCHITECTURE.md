@@ -21,7 +21,9 @@ my-ai-skill/
 ├─ repo-wiki-builder/
 │  ├─ SKILL.md              128 dòng — hợp đồng ba chế độ lite/full/incremental
 │  ├─ references/formats.md 132 dòng — schema manifest.json và layout
-│  └─ scripts/              5 file Python stdlib (1033 dòng)
+│  └─ scripts/              5 file Python stdlib (1358 dòng)
+├─ tests/
+│  └─ test_repo_wiki_builder.py  kiểm thử unittest thuần stdlib cho 5 script
 └─ README.md                 93 dòng — cài đặt, mẫu AGENTS.md, cách gọi ba chế độ
 ```
 
@@ -41,14 +43,14 @@ graph LR
   H --> C
 ```
 
-Metadata là điểm nối duy nhất: `sync_index.py`, `validate_wiki.py`, `diff_stale.py` cùng đọc `_meta/manifest.json`, còn `scan_repo.py` chỉ quét repo và trả profile ([`read_profile`](../../repo-wiki-builder/scripts/scan_repo.py#L147-L188)). Không script nào import script khác — mỗi file chỉ nạp helpers từ [`common.py`](../../repo-wiki-builder/scripts/common.py#L1-L18). Chi tiết từng script nằm ở [module `rwb-scripts`](modules/rwb-scripts.md).
+Metadata là điểm nối duy nhất: `sync_index.py`, `validate_wiki.py`, `diff_stale.py` cùng đọc `_meta/manifest.json`, còn `scan_repo.py` chỉ quét repo và trả profile ([`read_profile`](../../repo-wiki-builder/scripts/scan_repo.py#L149-L190)). Không script nào import script khác — mỗi file chỉ nạp helpers từ [`common.py`](../../repo-wiki-builder/scripts/common.py#L1-L18). Chi tiết từng script nằm ở [module `rwb-scripts`](modules/rwb-scripts.md).
 
 ## Trạng thái hiện tại
 
 - Chế độ wiki: `lite` — 1 trang kiến trúc + 5 module, chưa có `pages/` (quy tắc chế độ: [`SKILL.md`](../../repo-wiki-builder/SKILL.md#L19-L25)).
-- `SUMMARY.md` do [`sync_index.py`](../../repo-wiki-builder/scripts/sync_index.py#L78-L105) sinh, không sửa tay.
+- `SUMMARY.md` do [`sync_index.py`](../../repo-wiki-builder/scripts/sync_index.py#L90-L117) sinh, không sửa tay.
 - Cập nhật tăng dần đi qua `diff_stale.py`; muốn quét cả thay đổi chưa commit thì thêm `--working` ([`SKILL.md`](../../repo-wiki-builder/SKILL.md#L98-L99)), chốt mốc commit bằng `--set-baseline` ([`SKILL.md`](../../repo-wiki-builder/SKILL.md#L90)).
-- Không có test tự động và không có CI trong repo ([`scan_repo.py`](../../repo-wiki-builder/scripts/scan_repo.py#L108) tìm marker test và workflow — cả hai đều trống). Sửa script nên thử tay trên một repo thật; với wiki thì chạy [`validate_wiki.py`](../../repo-wiki-builder/scripts/validate_wiki.py#L274-L321).
+- Repo có bộ kiểm thử tự động thuần stdlib tại [`test_repo_wiki_builder.py`](../../tests/test_repo_wiki_builder.py), chưa có CI workflow ([`scan_repo.py`](../../repo-wiki-builder/scripts/scan_repo.py#L27-L28)). Chạy `python -m unittest discover -s tests -v` sau khi sửa script; với wiki thì chạy [`validate_wiki.py`](../../repo-wiki-builder/scripts/validate_wiki.py#L377-L430).
 
 ## Đọc tiếp
 

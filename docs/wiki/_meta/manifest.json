@@ -60,9 +60,10 @@
     {
       "slug": "rwb-scripts",
       "title": "Repo Wiki Builder — 5 script stdlib",
-      "summary": "4 CLI + common.py, thuần stdlib. scan_repo ưu tiên git ls-files (không chặn bin/), diff_stale có --working và --set-baseline; năm chỗ chạm đĩa.",
+      "summary": "4 CLI + common.py, thuần stdlib, kèm bộ test unittest. scan_repo ưu tiên git ls-files (không chặn bin/), diff_stale có --working và --set-baseline; năm chỗ chạm đĩa.",
       "sources": [
-        "repo-wiki-builder/scripts/"
+        "repo-wiki-builder/scripts/",
+        "tests/test_repo_wiki_builder.py"
       ],
       "depends_on": [
         "rwb-contract"

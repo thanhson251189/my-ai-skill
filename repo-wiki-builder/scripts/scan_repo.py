@@ -107,8 +107,10 @@ def _record_file(
         state["manifests"].append(rel)
     if rel.startswith((".github/workflows/", ".circleci/")) or path.name in CI_FILES:
         state["ci_files"].append(rel)
-    if len(rel_parts) >= 2 and rel_parts[-2].lower() in TEST_MARKERS:
-        state["test_dirs"].add(path.parent.relative_to(root).as_posix())
+    for idx, part in enumerate(rel_parts[:-1]):
+        if part.lower() in TEST_MARKERS:
+            state["test_dirs"].add("/".join(rel_parts[: idx + 1]))
+            break
 
     ext = path.suffix.lower() or "(no ext)"
     lang = state["languages"].setdefault(ext, {"files": 0, "lines": 0})

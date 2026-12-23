@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import force_utf8, load_json, module_relpath, page_relpath  # noqa: E402
+from common import extract_manifest_items, force_utf8, load_json, module_relpath, page_relpath  # noqa: E402
 
 I18N: dict[str, dict[str, str]] = {
     "vi": {
@@ -41,12 +41,24 @@ def _status_tag(item: dict) -> str:
     return "" if status == "done" else f" — _{status}_"
 
 
+def _safe_ordinal(page: dict) -> int:
+    raw = page.get("ordinal", 0)
+    if isinstance(raw, bool):
+        return 0
+    if isinstance(raw, int):
+        return raw
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return 0
+
+
 def _group_pages(pages: list[dict]) -> dict[str, list[dict]]:
     grouped: dict[str, list[dict]] = {}
     for page in pages:
         grouped.setdefault(str(page.get("parent") or ""), []).append(page)
     for items in grouped.values():
-        items.sort(key=lambda p: (int(p.get("ordinal", 0)), str(p.get("slug") or "")))
+        items.sort(key=lambda p: (_safe_ordinal(p), str(p.get("slug") or "")))
     return grouped
 
 
@@ -119,12 +131,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"LỖI: {err}", file=sys.stderr)
         return 2
 
-    repo_name = str((manifest.get("repo") or {}).get("name") or root.name)
+    modules, mod_errs = extract_manifest_items(manifest, "modules")
+    pages, page_errs = extract_manifest_items(manifest, "pages")
+    errors = [*mod_errs, *page_errs]
+    repo = manifest.get("repo")
+    if repo is not None and not isinstance(repo, dict):
+        errors.append(f"trường 'repo' phải là object, nhận được {type(repo).__name__}")
+    if errors:
+        for msg in errors:
+            print(f"LỖI: {msg}", file=sys.stderr)
+        return 2
+
+    repo_name = str((repo or {}).get("name") or root.name)
     out = wiki / "SUMMARY.md"
     out.write_text(build_summary(manifest, repo_name), encoding="utf-8")
-    mod_count = len(manifest.get("modules") or [])
-    page_count = len(manifest.get("pages") or [])
-    print(f"OK: {out.relative_to(root).as_posix()} ({mod_count} modules, {page_count} pages)")
+    print(f"OK: {out.relative_to(root).as_posix()} ({len(modules)} modules, {len(pages)} pages)")
     return 0
 
 
